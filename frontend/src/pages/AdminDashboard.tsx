@@ -320,20 +320,31 @@ export const AdminDashboard: React.FC = () => {
         </aside>
 
         <div className="admin-main">
-          <div className="admin-topbar">
-            <div>
-              <h2 style={{ margin: 0, fontSize: 22, color: '#063320' }}>{pageTitles[tab]}</h2>
-              <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-                Pilotage FabLab UniPod · Université Assane Seck de Ziguinchor
-              </span>
+          <div className="admin-topbar refined-topbar">
+            <div className="topbar-breadcrumb">
+              <span className="topbar-root">Admin</span>
+              <span className="topbar-sep">/</span>
+              <h2 className="topbar-title">{pageTitles[tab]}</h2>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button type="button" className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
-                {loading ? 'Chargement...' : 'Actualiser'}
+            <div className="topbar-actions">
+              <button
+                type="button"
+                className={`topbar-icon-btn ${loading ? 'is-spinning' : ''}`}
+                onClick={load}
+                disabled={loading}
+                aria-label="Actualiser les données"
+                title="Actualiser"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
               </button>
               <ProfileMenu onOpenProfile={() => setTab('profile')} />
             </div>
           </div>
+          <div className="admin-content-body">
 
           {loading && !overview ? (
             <div className="admin-skeleton-grid">
@@ -946,6 +957,7 @@ export const AdminDashboard: React.FC = () => {
               {tab === 'profile' && <ProfileView />}
             </>
           )}
+          </div>
         </div>
       </div>
     </section>

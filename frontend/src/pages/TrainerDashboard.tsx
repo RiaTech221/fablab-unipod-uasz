@@ -103,10 +103,17 @@ export const TrainerDashboard: React.FC = () => {
         </aside>
 
         <div className="admin-main">
-          <div className="admin-topbar">
-            <h2 style={{ margin: 0, fontSize: 22 }}>{tab === 'profile' ? 'Mon profil' : 'Espace Formateur & Prestataire'}</h2>
-            <ProfileMenu onOpenProfile={() => setTab('profile')} />
+          <div className="admin-topbar refined-topbar">
+            <div className="topbar-breadcrumb">
+              <span className="topbar-root">Formateur</span>
+              <span className="topbar-sep">/</span>
+              <h2 className="topbar-title">{tab === 'profile' ? 'Mon profil' : 'Espace Formateur'}</h2>
+            </div>
+            <div className="topbar-actions">
+              <ProfileMenu onOpenProfile={() => setTab('profile')} />
+            </div>
           </div>
+          <div className="admin-content-body">
 
           {tab === 'profile' && <ProfileView />}
 
@@ -182,6 +189,7 @@ export const TrainerDashboard: React.FC = () => {
               )}
             </>
           )}
+          </div>
         </div>
       </div>
     </section>

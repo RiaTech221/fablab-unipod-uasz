@@ -4262,3 +4262,98 @@ body.in-fullscreen-view .auth-split-card {
   color: #ffffff;
   transform: translateY(-1px);
 }
+
+
+/* Topbar interne affinée (Sticky Glass 62px) */
+.admin-shell-fixed .admin-main {
+  padding: 0 !important;
+}
+
+.refined-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 62px;
+  padding: 0 32px !important;
+  margin: 0 !important;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e2efe7 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-content-body {
+  padding: 24px 32px 36px;
+}
+
+.topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-root {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.topbar-sep {
+  color: #b7d2c3;
+  font-weight: 500;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #063320;
+  letter-spacing: -0.015em;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-icon-btn,
+.profile-icon-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50%;
+  border: 1px solid #d5e6dc;
+  background: #f4faf6;
+  color: #09402b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.topbar-icon-btn:hover {
+  background: #e6f5ec;
+  border-color: #09402b;
+  transform: translateY(-1px);
+}
+
+@keyframes spinOnce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.topbar-icon-btn.is-spinning svg {
+  animation: spinOnce 0.8s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .refined-topbar {
+    padding: 0 18px !important;
+  }
+  .admin-content-body {
+    padding: 18px;
+  }
+}
