@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { useApp } from '../context/AppContext';
 
@@ -29,6 +29,15 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   const { showToast } = useApp();
   const [phone, setPhone] = useState('77 ');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [session]);
 
   if (!session) return null;
 

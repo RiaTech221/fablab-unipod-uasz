@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadProtectedFile, formatFcfa } from '../api/client';
 import type { Design } from '../types';
 
@@ -93,11 +93,22 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
   // Export modal (MakerCase style)
   const [showExportModal, setShowExportModal] = useState(false);
   const [exportTab, setExportTab] = useState<'labels' | 'line' | 'kerf'>('labels');
+  const [exportFormat, setExportFormat] = useState<'svg' | 'dxf' | 'stl' | 'nc' | 'obj'>('svg');
   const [showLabels, setShowLabels] = useState(true);
   const [labelColor, setLabelColor] = useState('#063320');
   const [lineColor, setLineColor] = useState('#d92d20');
   const [lineWidth, setLineWidth] = useState(0.5);
   const [kerf, setKerf] = useState(0.15);
+
+  // Lock background page scroll while modal is open
+  useEffect(() => {
+    if (!showExportModal) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [showExportModal]);
   const [exportName, setExportName] = useState(() => {
     const slug = (design.title || 'design-unipod')
       .normalize('NFD')
@@ -190,7 +201,95 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
     return lines.join('\n');
   };
 
-  const triggerDownload = (content: string, ext: 'svg' | 'dxf', mime: string) => {
+  const generateStlString = () => {
+    // Valid ASCII STL 3D hollow box mesh (outer shell + bottom, open or closed)
+    const tris: string[] = [];
+    const addQuad = (a: number[], b: number[], c: number[], d: number[]) => {
+      const addTri = (p1: number[], p2: number[], p3: number[]) => {
+        tris.push(
+          `  facet normal 0 0 0\n    outer loop\n      vertex ${p1.join(' ')}\n      vertex ${p2.join(' ')}\n      vertex ${p3.join(' ')}\n    endloop\n  endfacet`
+        );
+      };
+      addTri(a, b, c);
+      addTri(a, c, d);
+    };
+    const addBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+      addQuad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]); // bottom
+      addQuad([x0, y0, z1], [x0, y1, z1], [x1, y1, z1], [x1, y0, z1]); // top
+      addQuad([x0, y0, z0], [x0, y0, z1], [x1, y0, z1], [x1, y0, z0]); // front
+      addQuad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]); // back
+      addQuad([x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]); // left
+      addQuad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]); // right
+    };
+    const t = thickness;
+    addBox(0, 0, 0, width, depth, t); // bottom
+    addBox(0, 0, t, width, t, height); // front wall
+    addBox(0, depth - t, t, width, depth, height); // back wall
+    addBox(0, t, t, t, depth - t, height); // left wall
+    addBox(width - t, t, t, width, depth - t, height); // right wall
+    if (closedBox) addBox(0, 0, height - t, width, depth, height); // lid
+    return `solid unipod_uasz_model\n${tris.join('\n')}\nendsolid unipod_uasz_model\n`;
+  };
+
+  const generateGcodeString = () => {
+    const out: string[] = [
+      `; FabLab UniPod x UASZ - G-Code CNC (.nc)`,
+      `; Modele: ${design.title} | ${width}x${depth}x${height}mm | Epaisseur: ${thickness}mm | Kerf: ${kerf}mm`,
+      `G21 ; Unites en millimetres`,
+      `G90 ; Positionnement absolu`,
+      `G0 Z5.000`,
+      `M3 S12000`,
+    ];
+    for (const p of panels.list) {
+      const x1 = p.x.toFixed(2);
+      const y1 = p.y.toFixed(2);
+      const x2 = (p.x + p.w).toFixed(2);
+      const y2 = (p.y + p.h).toFixed(2);
+      out.push(`; Face: ${p.label}`);
+      out.push(`G0 X${x1} Y${y1}`);
+      out.push(`G1 Z-${thickness.toFixed(2)} F300`);
+      out.push(`G1 X${x2} Y${y1} F800`);
+      out.push(`G1 X${x2} Y${y2}`);
+      out.push(`G1 X${x1} Y${y2}`);
+      out.push(`G1 X${x1} Y${y1}`);
+      out.push(`G0 Z5.000`);
+    }
+    out.push(`M5`, `G0 X0 Y0`, `M30`);
+    return out.join('\n');
+  };
+
+  const generateObjString = () => {
+    const W = width, D = depth, H = height;
+    return [
+      `# FabLab UniPod x UASZ - Wavefront OBJ`,
+      `# ${design.title} (${W}x${D}x${H}mm)`,
+      `o UniPodBox`,
+      `v 0 0 0`, `v ${W} 0 0`, `v ${W} ${D} 0`, `v 0 ${D} 0`,
+      `v 0 0 ${H}`, `v ${W} 0 ${H}`, `v ${W} ${D} ${H}`, `v 0 ${D} ${H}`,
+      `f 1 2 3 4`,
+      `f 1 2 6 5`,
+      `f 2 3 7 6`,
+      `f 3 4 8 7`,
+      `f 4 1 5 8`,
+      ...(closedBox ? [`f 5 6 7 8`] : []),
+    ].join('\n');
+  };
+
+  const handleExportSelectedFormat = () => {
+    if (exportFormat === 'svg') {
+      triggerDownload(generateSvgString(false), 'svg', 'image/svg+xml;charset=utf-8');
+    } else if (exportFormat === 'dxf') {
+      triggerDownload(generateDxfString(), 'dxf', 'application/dxf;charset=utf-8');
+    } else if (exportFormat === 'stl') {
+      triggerDownload(generateStlString(), 'stl', 'model/stl;charset=utf-8');
+    } else if (exportFormat === 'nc') {
+      triggerDownload(generateGcodeString(), 'nc', 'text/plain;charset=utf-8');
+    } else {
+      triggerDownload(generateObjString(), 'obj', 'text/plain;charset=utf-8');
+    }
+  };
+
+  const triggerDownload = (content: string, ext: string, mime: string) => {
     const safe = (exportName || 'modele-unipod').replace(/[^a-zA-Z0-9._-]/g, '-');
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -547,6 +646,22 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
             </div>
 
             <div className="export-footer">
+              <div className="export-format-row">
+                <span>Format d&apos;export</span>
+                <div className="export-format-pills">
+                  {(['svg', 'dxf', 'stl', 'nc', 'obj'] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      className={exportFormat === fmt ? 'active' : ''}
+                      onClick={() => setExportFormat(fmt)}
+                    >
+                      .{fmt.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="export-filename-inline">
                 <label htmlFor="exportFileNameInput">Nom du fichier</label>
                 <input
@@ -557,27 +672,20 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
                 />
               </div>
 
-              <div className="export-btn-row">
+              <div className="export-btn-row export-btn-two">
                 <button
                   type="button"
                   className="btn btn-violet"
-                  onClick={() => triggerDownload(generateSvgString(false), 'svg', 'image/svg+xml;charset=utf-8')}
+                  onClick={handleExportSelectedFormat}
                 >
-                  Télécharger SVG
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-violet"
-                  onClick={() => triggerDownload(generateDxfString(), 'dxf', 'application/dxf;charset=utf-8')}
-                >
-                  Télécharger DXF
+                  ↓ Télécharger (.{exportFormat.toUpperCase()})
                 </button>
                 <button
                   type="button"
                   className="btn btn-outline"
                   onClick={() => downloadProtectedFile(`/api/designs/${design.id}/download`, design.download_filename)}
                 >
-                  Fichier original
+                  Fichier original ({design.download_filename})
                 </button>
               </div>
             </div>

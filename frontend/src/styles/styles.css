@@ -6104,6 +6104,50 @@ body.in-fullscreen-view .auth-split-card {
   gap: 10px;
 }
 
+.export-btn-row.export-btn-two {
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.export-format-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: #063320;
+}
+
+.export-format-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.export-format-pills button {
+  border: 1px solid #cde0d5;
+  background: #ffffff;
+  color: #355043;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.export-format-pills button:hover {
+  border-color: #09402b;
+  color: #09402b;
+}
+
+.export-format-pills button.active {
+  background: #09402b;
+  border-color: #09402b;
+  color: #ffffff;
+}
+
 @media (max-width: 640px) {
   .export-btn-row {
     grid-template-columns: 1fr;
