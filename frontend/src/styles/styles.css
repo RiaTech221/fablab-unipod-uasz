@@ -2433,3 +2433,255 @@ body.in-fullscreen-view .auth-split-card {
   max-width: 660px;
 }
 
+
+
+/* =====================================================================
+   CHARTE OFFICIELLE UNIVERSITÉ ASSANE SECK DE ZIGUINCHOR (UASZ)
+   Production Theme — Vert Très Foncé (#063320 / #09402B) + Émeraude (#138A55)
+   + Vert Feuille (#7CC22E) — Zéro jaune moutarde / zéro mauve
+   ===================================================================== */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #092c1e;
+  --muted: #466356;
+  --border: #d7e6de;
+  --violet: #09402b;
+  --violet-dark: #062b1c;
+  --uasz-deep: #063320;
+  --uasz-primary: #09402b;
+  --uasz-mid: #0f6b3a;
+  --uasz-bright: #138a55;
+  --uasz-leaf: #7cc22e;
+  --amber: #138a55;
+  --amber-hl: #dcf5d0;
+  --cream: #f4faf6;
+  --shadow: 0 12px 30px -10px rgba(6, 51, 32, 0.14);
+}
+
+/* Top Utility Bar — sobre, vert très foncé UASZ */
+.top-utility {
+  background: #063320 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.top-util-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.01em;
+}
+
+.top-util-link {
+  color: #ffffff !important;
+  opacity: 0.92;
+}
+
+.top-util-link:hover {
+  color: #a7f3d0 !important;
+  opacity: 1;
+}
+
+/* Navbar */
+.navbar {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-bottom: 1px solid #d7e6de !important;
+}
+
+.nav-btn:hover {
+  color: #09402b !important;
+  background: #eef8f2 !important;
+}
+
+.nav-btn.active {
+  color: #09402b !important;
+  background: #ddf2e6 !important;
+}
+
+/* Primary Buttons */
+.btn-violet {
+  background: #09402b !important;
+  color: #ffffff !important;
+  border-color: #09402b !important;
+}
+
+.btn-violet:hover {
+  background: #0f6b3a !important;
+  border-color: #0f6b3a !important;
+}
+
+.btn-outline:hover {
+  border-color: #09402b !important;
+  color: #09402b !important;
+  background: #f4faf6 !important;
+}
+
+/* Hero Banner — Dégradé Vert Très Foncé UASZ vers Vert Émeraude */
+.hero-banner {
+  background: linear-gradient(120deg, #063320 0%, #09402b 42%, #0f6b3a 76%, #168a53 100%) !important;
+  color: #ffffff !important;
+}
+
+.hero-banner .breadcrumb {
+  color: #a7f3d0 !important;
+  opacity: 0.95 !important;
+  font-weight: 600;
+}
+
+.hero-banner h1 {
+  color: #ffffff !important;
+}
+
+.hero-banner .hero-desc {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.hero-pill-btn {
+  background: #ffffff !important;
+  color: #09402b !important;
+  box-shadow: 0 6px 18px rgba(6, 51, 32, 0.22) !important;
+}
+
+.hero-pill-btn:hover {
+  background: #ecfdf5 !important;
+  color: #063320 !important;
+}
+
+/* Highlights & Badges — Vert Feuille / Menthe UASZ (zéro jaune moutarde) */
+.hl-amber {
+  background: linear-gradient(120deg, #dcf5d0 0%, #c8efd8 100%) !important;
+  color: #063320 !important;
+  border-radius: 6px;
+  padding: 2px 10px;
+}
+
+.badge, .pill-violet {
+  background: #e6f5ec !important;
+  color: #09402b !important;
+  border: 1px solid #c4e6d2 !important;
+}
+
+.pill-btn.active {
+  background: #09402b !important;
+  color: #ffffff !important;
+  border-color: #09402b !important;
+}
+
+/* Section Bands — Propres, lumineux, sans jaune ni mauve */
+.cream-band {
+  background: #f4faf6 !important;
+  border-top: 1px solid #e2efe7;
+  border-bottom: 1px solid #e2efe7;
+}
+
+.lilac-band {
+  background: #eaf5ee !important;
+}
+
+.team-band {
+  background: linear-gradient(120deg, #063320 0%, #0f6b3a 100%) !important;
+  color: #ffffff !important;
+}
+
+.about-photo-card,
+.about-photo-art {
+  background: linear-gradient(135deg, #eaf5ee 0%, #dcf5d0 100%) !important;
+  color: #063320 !important;
+}
+
+/* Auth Page — Dégradé Vert Très Foncé UASZ + Texte Blanc */
+.auth-page-wrap {
+  background: #f4faf6 !important;
+}
+
+.auth-visual-side {
+  background: linear-gradient(145deg, #063320 0%, #09402b 45%, #0f6b3a 82%, #168a53 100%) !important;
+  color: #ffffff !important;
+}
+
+.auth-visual-content h2,
+.auth-visual-content p,
+.auth-visual-foot,
+.auth-perks li {
+  color: #ffffff !important;
+}
+
+.auth-visual-content p {
+  opacity: 0.9;
+}
+
+.auth-visual-foot {
+  opacity: 0.85;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 14px;
+}
+
+.auth-back-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.auth-back-btn:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+
+.auth-perks span {
+  background: #7cc22e !important;
+  color: #063320 !important;
+  font-weight: 800;
+}
+
+.auth-tab.active {
+  background: #09402b !important;
+  color: #ffffff !important;
+}
+
+/* Footer — Sobre & Institutionnel */
+.fab-footer-top {
+  background: #f4faf6 !important;
+  border-top: 1px solid #d7e6de !important;
+}
+
+.fab-footer-brand {
+  color: #09402b !important;
+}
+
+/* Admin / Student / Trainer Sidebars */
+.admin-sidebar {
+  background: #063320 !important;
+  color: #ffffff !important;
+  border-right: none !important;
+}
+
+.admin-sidebar .bs-top,
+.admin-sidebar .bs-mid {
+  color: #ffffff !important;
+}
+
+.admin-side-btn {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+.admin-side-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.admin-side-btn.active {
+  background: #138a55 !important;
+  color: #ffffff !important;
+}
+
+.admin-side-foot .btn-outline {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Toast success in UASZ green */
+.toast-success {
+  background: #09402b !important;
+  color: #ffffff !important;
+}

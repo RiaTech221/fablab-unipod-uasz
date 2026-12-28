@@ -9,12 +9,10 @@ export const TopUtility: React.FC = () => {
   return (
     <div className="top-utility">
       <div className="container top-utility-inner">
-        <button type="button" className="top-util-link" onClick={() => setView('forum')}>
-          💬 Rejoindre la communauté UASZ
-        </button>
+        <span className="top-util-text">Université Assane Seck de Ziguinchor · L&apos;Excellence, ma référence</span>
         <div className="top-util-right">
           <button type="button" className="top-util-link" onClick={() => setCartOpen(true)}>
-            🛒 Panier (<span>{cart.length}</span>)
+            Panier (<span>{cart.length}</span>)
           </button>
           {user ? (
             <>
@@ -25,7 +23,7 @@ export const TopUtility: React.FC = () => {
                   setView(user.role === 'admin' ? 'admin' : user.role === 'trainer' ? 'trainer' : 'my-courses')
                 }
               >
-                👤 {user.name} ({user.role})
+                {user.name}
               </button>
               <button type="button" className="top-util-link" onClick={logout}>
                 Déconnexion
@@ -33,7 +31,7 @@ export const TopUtility: React.FC = () => {
             </>
           ) : (
             <button type="button" className="top-util-link" onClick={() => setView('auth')}>
-              👤 Accès membre
+              Connexion
             </button>
           )}
         </div>
@@ -46,7 +44,7 @@ export const Navbar: React.FC = () => {
   const { user, view, setView } = useApp();
 
   const items: { id: AppView; label: string }[] = [
-    { id: 'about', label: 'Le Fablab' },
+    { id: 'about', label: 'Le FabLab' },
     { id: 'catalog', label: 'Formations' },
     { id: 'designs', label: 'Projets & Designs' },
     { id: 'machines', label: 'Nos machines' },
@@ -64,8 +62,6 @@ export const Navbar: React.FC = () => {
             <span className="bs-mid">UNIPOD-UASZ</span>
             <span className="bs-sub">Université Assane Seck</span>
           </div>
-          <div className="brand-sep" />
-          <span className="brand-title">Le Fablab</span>
         </div>
 
         <nav className="nav-links">
@@ -94,7 +90,7 @@ export const Navbar: React.FC = () => {
               className={`nav-btn ${view === 'trainer' ? 'active' : ''}`}
               onClick={() => setView('trainer')}
             >
-              Formateur
+              Espace Formateur
             </button>
           )}
           {user?.role === 'admin' && (
@@ -103,7 +99,7 @@ export const Navbar: React.FC = () => {
               className={`nav-btn ${view === 'admin' ? 'active' : ''}`}
               onClick={() => setView('admin')}
             >
-              Admin
+              Administration
             </button>
           )}
         </nav>
@@ -118,10 +114,7 @@ export const Footer: React.FC = () => {
     <footer className="fab-footer">
       <div className="fab-footer-top">
         <div className="container">
-          <div className="star-divider" style={{ marginBottom: 14 }}>
-            ✳
-          </div>
-          <h2 className="fab-footer-brand">UNIPOD-UASZ</h2>
+          <h2 className="fab-footer-brand">FabLab UNIPOD-UASZ</h2>
           <div className="fab-footer-cols">
             <div>
               <h4>Adresse</h4>
@@ -132,35 +125,35 @@ export const Footer: React.FC = () => {
               </p>
             </div>
             <div>
-              <h4>Horaires</h4>
+              <h4>Horaires d&apos;ouverture</h4>
               <p>
-                Lundi - Jeudi : 8h30 à 18h30
+                Lundi – Jeudi : 8h30 à 18h30
                 <br />
-                Vendredi : 8h30 - 13h et 15h - 18h
+                Vendredi : 8h30 – 13h / 15h – 18h
                 <br />
                 Samedi : 9h à 14h (Ateliers)
               </p>
             </div>
             <div>
               <h4>Contact</h4>
-              <p>Vous avez une question, un projet, une suggestion ?</p>
+              <p>Une question sur nos formations, nos machines ou un projet ?</p>
               <button type="button" className="btn btn-violet btn-sm" onClick={() => setView('contact')}>
-                Contactez-nous
+                Nous contacter
               </button>
             </div>
             <div>
-              <h4>La FAQ du Fablab</h4>
-              <p>Les réponses à toutes les questions fréquemment posées.</p>
+              <h4>Aide &amp; FAQ</h4>
+              <p>Consultez les réponses aux questions les plus fréquentes.</p>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setView('contact')}>
-                Trouvez vos réponses
+                Consulter la FAQ
               </button>
             </div>
           </div>
         </div>
       </div>
       <div className="container fab-footer-bottom">
-        <span>© 2026 FabLab UNIPOD-UASZ · Formations, Modélisation, Forum &amp; Machines</span>
-        <span>Université Assane Seck de Ziguinchor · Charte Verte UASZ</span>
+        <span>© 2026 FabLab UNIPOD-UASZ — Université Assane Seck de Ziguinchor</span>
+        <span>L&apos;Excellence, ma référence</span>
       </div>
     </footer>
   );
@@ -198,7 +191,7 @@ export const CartDrawer: React.FC = () => {
       }
       clearCart();
       setCartOpen(false);
-      showToast('Commande validée ! Vos accès sont débloqués.');
+      showToast('Commande validée. Vos accès sont désormais actifs.');
       setView('my-courses');
     } catch (e: any) {
       showToast(e.message || 'Erreur lors du paiement', 'err');
@@ -212,7 +205,7 @@ export const CartDrawer: React.FC = () => {
       <div className="drawer-backdrop" onClick={() => setCartOpen(false)} />
       <div className="drawer-panel">
         <div className="drawer-head">
-          <h3>🛒 Mon Panier</h3>
+          <h3>Mon Panier</h3>
           <button type="button" className="modal-close" style={{ position: 'static' }} onClick={() => setCartOpen(false)}>
             &times;
           </button>
@@ -244,7 +237,7 @@ export const CartDrawer: React.FC = () => {
                   className="btn btn-danger btn-sm"
                   onClick={() => removeFromCart(item.kind, item.id)}
                 >
-                  ✕
+                  Retirer
                 </button>
               </div>
             ))

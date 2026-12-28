@@ -13,12 +13,13 @@ export const AuthPage: React.FC = () => {
   const [bio, setBio] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const doLogin = async (loginEmail: string, loginPassword: string) => {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setLoading(true);
     try {
       const res = await apiRequest<{ token: string; user: User }>('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+        body: JSON.stringify({ email, password }),
       });
       loginSuccess(res.token, res.user);
     } catch (err: any) {
@@ -26,11 +27,6 @@ export const AuthPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    doLogin(email, password);
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -55,23 +51,32 @@ export const AuthPage: React.FC = () => {
         <div className="auth-split-card">
           <div className="auth-visual-side">
             <button type="button" className="auth-back-btn" onClick={() => setView('catalog')}>
-              ← Retour à la vitrine
+              ← Retour à l&apos;accueil
             </button>
             <div className="auth-visual-content">
-              <img src="/logo.jpg" alt="Logo UNIPOD-UASZ" className="brand-logo-img" style={{ width: 58, height: 58, marginBottom: 16 }} />
+              <img
+                src="/logo.jpg"
+                alt="Logo UNIPOD-UASZ"
+                className="brand-logo-img"
+                style={{ width: 64, height: 64, marginBottom: 18, border: '2px solid rgba(255,255,255,0.35)' }}
+              />
               <h2>FabLab UNIPOD-UASZ</h2>
-              <p>Accédez à votre espace personnel selon votre profil : Apprenant, Formateur ou Administrateur.</p>
+              <p>
+                Plateforme numérique de formation, de conception et de prototypage de l&apos;Université Assane Seck de Ziguinchor.
+              </p>
               <ul className="auth-perks">
-                <li><span>✓</span> Formations pratiques dès 1 000 FCFA</li>
-                <li><span>✓</span> Designs MakerCase, STL &amp; DXF prêts à l&apos;emploi</li>
-                <li><span>✓</span> Réservation de machines &amp; forum d&apos;entraide</li>
+                <li><span>✓</span> Parcours de formation certifiants</li>
+                <li><span>✓</span> Modèles numériques prêts à fabriquer</li>
+                <li><span>✓</span> Réservation des équipements du FabLab</li>
               </ul>
             </div>
-            <div className="auth-visual-foot">Université Assane Seck de Ziguinchor · Wave · Orange Money</div>
+            <div className="auth-visual-foot">
+              Université Assane Seck de Ziguinchor · L&apos;Excellence, ma référence
+            </div>
           </div>
 
           <div className="auth-form-side">
-            <div className="auth-tabs" style={{ marginBottom: 22 }}>
+            <div className="auth-tabs" style={{ marginBottom: 24 }}>
               <button type="button" className={`auth-tab ${tab === 'login' ? 'active' : ''}`} onClick={() => setTab('login')}>
                 Connexion
               </button>
@@ -82,57 +87,66 @@ export const AuthPage: React.FC = () => {
 
             {tab === 'login' ? (
               <form className="form-stack" onSubmit={handleLogin}>
-                <h3 style={{ margin: '0 0 4px' }}>Bon retour parmi nous</h3>
-                <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--muted)' }}>
-                  Connectez-vous pour accéder à votre espace.
+                <h3 style={{ margin: '0 0 4px' }}>Accès membre</h3>
+                <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--muted)' }}>
+                  Connectez-vous avec vos identifiants pour accéder à votre espace personnel.
                 </p>
                 <label>
                   Adresse email
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@uasz.sn" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="prenom.nom@univ-zig.sn"
+                  />
                 </label>
                 <label>
                   Mot de passe
-                  <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
                 </label>
-                <button type="submit" className="btn btn-violet" style={{ padding: 12 }} disabled={loading}>
+                <button type="submit" className="btn btn-violet" style={{ padding: 12, marginTop: 6 }} disabled={loading}>
                   {loading ? 'Connexion...' : 'Se connecter'}
                 </button>
-                <div className="demo-box">
-                  <span>Accès rapide démo (mot de passe : <code>demo1234</code>) :</span>
-                  <div className="demo-btns">
-                    <button type="button" className="btn btn-sm btn-outline" onClick={() => doLogin('admin@fablab.com', 'demo1234')}>Admin</button>
-                    <button type="button" className="btn btn-sm btn-outline" onClick={() => doLogin('formateur@fablab.com', 'demo1234')}>Formateur</button>
-                    <button type="button" className="btn btn-sm btn-outline" onClick={() => doLogin('apprenant@fablab.com', 'demo1234')}>Apprenant</button>
-                  </div>
-                </div>
               </form>
             ) : (
               <form className="form-stack" onSubmit={handleRegister}>
                 <h3 style={{ margin: '0 0 4px' }}>Créer un compte</h3>
+                <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--muted)' }}>
+                  Rejoignez la communauté du FabLab UNIPOD-UASZ.
+                </p>
                 <label>
                   Nom complet *
-                  <input type="text" required value={name} onChange={(e) => setName(e.target.value)} />
+                  <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aminata Diallo" />
                 </label>
                 <label>
                   Adresse email *
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom.nom@univ-zig.sn" />
                 </label>
                 <label>
                   Mot de passe *
-                  <input type="password" required minLength={4} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 caractères minimum" />
                 </label>
                 <label>
-                  Mon profil *
+                  Profil *
                   <select value={role} onChange={(e) => setRole(e.target.value as 'student' | 'trainer')}>
-                    <option value="student">Apprenant / Étudiant UASZ</option>
-                    <option value="trainer">Formateur / Créateur</option>
+                    <option value="student">Étudiant / Apprenant</option>
+                    <option value="trainer">Formateur / Encadrant</option>
                   </select>
                 </label>
                 <label>
-                  Spécialité
-                  <input type="text" value={bio} onChange={(e) => setBio(e.target.value)} />
+                  Filière ou spécialité
+                  <input type="text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Ex: Génie Informatique, Physique, Électronique..." />
                 </label>
-                <button type="submit" className="btn btn-violet" style={{ padding: 12 }} disabled={loading}>
+                <button type="submit" className="btn btn-violet" style={{ padding: 12, marginTop: 6 }} disabled={loading}>
                   {loading ? 'Création...' : 'Créer mon compte'}
                 </button>
               </form>

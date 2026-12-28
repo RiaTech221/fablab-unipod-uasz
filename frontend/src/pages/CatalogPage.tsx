@@ -7,26 +7,26 @@ const ACCESS_STEPS = [
   {
     step: 1,
     title: 'Je me forme',
-    sub: 'avec les tutoriels',
-    detail: 'Suivez les modules en ligne conçus par les formateurs du FabLab UNIPOD-UASZ avec un premier chapitre gratuit en aperçu.',
+    sub: 'avec les modules en ligne',
+    detail: 'Suivez les modules conçus par les formateurs du FabLab UNIPOD-UASZ avec un premier chapitre en accès libre.',
   },
   {
     step: 2,
-    title: 'Je règle à moindre coût',
-    sub: 'dès 1 000 FCFA',
-    detail: 'Réglez en quelques secondes via Wave, Orange Money ou Carte bancaire pour débloquer l’intégralité des leçons.',
+    title: 'Je valide mon inscription',
+    sub: 'paiement mobile ou carte',
+    detail: 'Réglez votre formation via Wave, Orange Money ou carte bancaire pour débloquer l’intégralité du parcours.',
   },
   {
     step: 3,
-    title: 'Je télécharge les plans',
+    title: 'Je prépare mes fichiers',
     sub: 'MakerCase, STL, DXF',
-    detail: 'Préparez vos pièces grâce à notre générateur MakerCase Express et à la boutique de designs calibrés pour nos machines.',
+    detail: 'Utilisez le générateur MakerCase et la bibliothèque de modèles calibrés pour les machines de l’atelier.',
   },
   {
     step: 4,
-    title: "J'obtiens mon accès",
-    sub: 'et je fabrique au Fablab !',
-    detail: 'Réservez votre créneau machine en ligne et venez fabriquer votre prototype sur le campus de l’UASZ.',
+    title: 'Je fabrique au FabLab',
+    sub: 'réservation sur le campus',
+    detail: 'Réservez votre créneau machine en ligne et réalisez votre prototype au FabLab UNIPOD de l’UASZ.',
   },
 ];
 
@@ -70,7 +70,7 @@ export const CatalogPage: React.FC = () => {
   const handleEnroll = async (courseId: number) => {
     if (!user) {
       setView('auth');
-      showToast('Connectez-vous pour acheter cette formation.', 'err');
+      showToast('Connectez-vous pour vous inscrire à cette formation.', 'err');
       return;
     }
     setEnrolling(true);
@@ -79,7 +79,7 @@ export const CatalogPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ paymentMethod: payMethod }),
       });
-      showToast('Paiement validé ! Toutes les leçons sont débloquées.');
+      showToast('Inscription validée. Toutes les leçons sont désormais accessibles.');
       await openCourse(courseId);
     } catch (e: any) {
       showToast(e.message, 'err');
@@ -92,23 +92,23 @@ export const CatalogPage: React.FC = () => {
     <section className="view">
       <div className="hero-banner">
         <div className="container hero-content">
-          <div className="breadcrumb">Accueil &gt; Formations</div>
+          <div className="breadcrumb">FabLab UNIPOD-UASZ · Formations</div>
           <h1>Formations</h1>
           <p className="hero-desc">
-            Au FabLab UNIPOD-UASZ de l&apos;Université Assane Seck de Ziguinchor, apprenez à maîtriser l&apos;impression 3D,
-            la découpe laser, la CNC et l&apos;électronique à moindre coût.
+            Développez vos compétences en fabrication numérique au FabLab de l&apos;Université Assane Seck de Ziguinchor :
+            impression 3D, découpe laser, usinage CNC et électronique embarquée.
           </p>
           <div className="hero-pills">
-            <a href="#accessSteps" className="hero-pill-btn">Comment avoir accès au fablab ?</a>
-            <a href="#coursesSection" className="hero-pill-btn">Je me forme</a>
-            <a href="#safetySection" className="hero-pill-btn">Les bons usages</a>
+            <a href="#accessSteps" className="hero-pill-btn">Comment accéder au FabLab ?</a>
+            <a href="#coursesSection" className="hero-pill-btn">Catalogue des formations</a>
+            <a href="#safetySection" className="hero-pill-btn">Règles de sécurité</a>
           </div>
         </div>
         <div className="hero-slant" aria-hidden="true" />
       </div>
 
       <div id="accessSteps" className="container steps-section">
-        <h2><span className="hl-amber">Comment avoir accès</span> au Fablab ?</h2>
+        <h2><span className="hl-amber">Comment accéder</span> au FabLab ?</h2>
         <div className="steps-flow">
           {ACCESS_STEPS.map((s) => (
             <div
@@ -130,8 +130,6 @@ export const CatalogPage: React.FC = () => {
             {ACCESS_STEPS[activeStep - 1].detail}
           </div>
         )}
-        <div className="amber-vline" />
-        <div className="star-divider">✳</div>
       </div>
 
       <div id="coursesSection" className="cream-band">
@@ -139,13 +137,13 @@ export const CatalogPage: React.FC = () => {
           <div className="band-head">
             <div>
               <h2><span className="hl-amber">1.</span> Je me forme</h2>
-              <p>Pour chacune de nos machines et outils, démarrez votre formation grâce à nos cours ci-dessous.</p>
+              <p>Choisissez une machine ou une discipline et démarrez votre parcours en ligne.</p>
             </div>
             <div className="search-wrap">
               <input
                 type="search"
                 className="search-input"
-                placeholder="Rechercher un cours..."
+                placeholder="Rechercher une formation..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -186,14 +184,15 @@ export const CatalogPage: React.FC = () => {
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
+                      title="Ajouter au panier"
                       onClick={() =>
                         addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category })
                       }
                     >
-                      🛒
+                      Panier
                     </button>
                     <button type="button" className="btn btn-violet btn-sm" onClick={() => openCourse(c.id)}>
-                      Voir
+                      Découvrir
                     </button>
                   </div>
                 </div>
@@ -207,9 +206,7 @@ export const CatalogPage: React.FC = () => {
                 <div>
                   <span className="badge">{selectedDetail.course.category}</span>{' '}
                   <span className="badge">{selectedDetail.course.level}</span>
-                  <h3 style={{ margin: '8px 0' }}>
-                    {selectedDetail.course.cover_emoji} {selectedDetail.course.title}
-                  </h3>
+                  <h3 style={{ margin: '8px 0' }}>{selectedDetail.course.title}</h3>
                   <p style={{ color: 'var(--muted)', margin: 0 }}>{selectedDetail.course.description}</p>
                   <p style={{ fontSize: 13, marginTop: 6 }}>
                     Formateur : <strong>{selectedDetail.course.trainer_name}</strong> · Tarif :{' '}
@@ -217,7 +214,7 @@ export const CatalogPage: React.FC = () => {
                   </p>
                 </div>
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelectedDetail(null)}>
-                  Fermer ✕
+                  Fermer
                 </button>
               </div>
 
@@ -238,14 +235,14 @@ export const CatalogPage: React.FC = () => {
                     disabled={enrolling}
                     onClick={() => handleEnroll(selectedDetail.course.id)}
                   >
-                    {enrolling ? 'Validation...' : `Débloquer le cours (${formatFcfa(selectedDetail.course.price)})`}
+                    {enrolling ? 'Validation...' : `S'inscrire (${formatFcfa(selectedDetail.course.price)})`}
                   </button>
                 </div>
               )}
 
               {selectedDetail.hasAccess && (
-                <div style={{ padding: '10px 14px', background: '#dcfce7', color: '#0a4a27', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
-                  ✓ Accès complet débloqué — Bon apprentissage !
+                <div style={{ padding: '10px 14px', background: '#e6f5ec', color: '#073824', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
+                  Accès complet actif — vous pouvez consulter toutes les leçons.
                 </div>
               )}
 
@@ -255,14 +252,14 @@ export const CatalogPage: React.FC = () => {
                     <div className="lesson-head">
                       <strong>
                         {l.position}. {l.title}{' '}
-                        {l.is_free_preview && <span className="badge">Aperçu gratuit</span>}{' '}
-                        {l.locked && <span className="badge">🔒 Verrouillée</span>}
+                        {l.is_free_preview && <span className="badge">Aperçu libre</span>}{' '}
+                        {l.locked && <span className="badge">Réservée aux inscrits</span>}
                       </strong>
                     </div>
                     <div className="lesson-collapse">
                       <div className="lesson-body">
                         {l.locked
-                          ? 'Inscrivez-vous à cette formation pour débloquer le contenu complet de cette leçon.'
+                          ? 'Inscrivez-vous à cette formation pour accéder au contenu complet de ce chapitre.'
                           : l.content}
                       </div>
                     </div>
@@ -276,39 +273,34 @@ export const CatalogPage: React.FC = () => {
 
       <div className="lilac-band">
         <div className="container" style={{ textAlign: 'center' }}>
-          <h2><span className="hl-amber">2.</span> Je valide ma formation</h2>
-          <p style={{ maxWidth: 660, margin: '10px auto 22px', color: 'var(--text)' }}>
-            Après avoir suivi la formation de la machine qui vous intéresse, réservez votre créneau au Fablab UNIPOD-UASZ pour passer à la pratique.
+          <h2><span className="hl-amber">2.</span> Je passe à la pratique</h2>
+          <p style={{ maxWidth: 640, margin: '10px auto 22px', color: 'var(--text)' }}>
+            Une fois votre formation suivie, réservez directement votre créneau sur les machines du FabLab UNIPOD-UASZ.
           </p>
           <button type="button" className="btn btn-violet" onClick={() => setView('machines')}>
             Réserver un créneau machine
           </button>
-          <div className="amber-vline" style={{ marginTop: 34 }} />
         </div>
       </div>
 
       <div id="safetySection" className="container safety-section">
-        <h2><span className="hl-amber">Les bons usages</span> de sécurité</h2>
+        <h2><span className="hl-amber">Règles d&apos;usage</span> et sécurité</h2>
         <div className="safety-grid">
           <div className="safety-card">
-            <div className="safety-icon">🤔</div>
-            <h4>J&apos;ai un doute, je demande !</h4>
-            <p>Mal utiliser une machine présente un risque. Au moindre doute, posez la question au formateur ou sur le Forum.</p>
+            <h4>Validation encadrant</h4>
+            <p>Au moindre doute sur un réglage machine, sollicitez le FabManager ou l&apos;encadrant avant de lancer un travail.</p>
           </div>
           <div className="safety-card">
-            <div className="safety-icon">🎧</div>
-            <h4>La sécurité avant tout</h4>
-            <p>Les Équipements de Protection Individuelle (EPI) sont obligatoires et disponibles dans chaque zone machine.</p>
+            <h4>Équipements de protection</h4>
+            <p>Le port des EPI (lunettes, protections auditives, aspiration) est obligatoire dans chaque zone technique.</p>
           </div>
           <div className="safety-card">
-            <div className="safety-icon">🖥️</div>
-            <h4>Je prépare mon projet</h4>
-            <p>Préparez vos fichiers vectoriels ou 3D (MakerCase, STL, DXF) en amont grâce à nos formations et modèles.</p>
+            <h4>Préparation des fichiers</h4>
+            <p>Vérifiez vos fichiers (SVG, DXF, STL, G-Code) avant votre séance pour optimiser votre temps sur machine.</p>
           </div>
           <div className="safety-card">
-            <div className="safety-icon">✨</div>
-            <h4>Je nettoie mon plan de travail</h4>
-            <p>Pensez à rendre l&apos;espace propre, aspiré et utilisable pour les créateurs suivants.</p>
+            <h4>Propreté du poste</h4>
+            <p>Laissez l&apos;espace de travail propre, rangé et prêt pour les utilisateurs suivants après chaque session.</p>
           </div>
         </div>
       </div>
