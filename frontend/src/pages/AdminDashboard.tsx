@@ -248,15 +248,6 @@ export const AdminDashboard: React.FC = () => {
   });
   const maxCourseRev = Math.max(1000, ...topCoursesChart.map((x: any) => x.revenue));
 
-  // Payment methods breakdown
-  const methodTotalsMap = new Map<string, number>();
-  (overview?.transactions || []).forEach((t: any) => {
-    const key = t.payment_method || 'Autre';
-    methodTotalsMap.set(key, (methodTotalsMap.get(key) || 0) + (t.amount_paid || 0));
-  });
-  const paymentMethods = Array.from(methodTotalsMap.entries()).map(([name, amount]) => ({ name, amount }));
-  const maxMethodAmt = Math.max(1000, ...paymentMethods.map((m) => m.amount));
-
   const filteredUsers = (overview?.users || []).filter((u: any) => {
     const matchRole = userRoleFilter === 'all' || u.role === userRoleFilter;
     const q = userSearch.trim().toLowerCase();
@@ -458,76 +449,42 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* LIGNE 2 : MOYENS DE PAIEMENT + JAUGE SANTÉ PARC + DERNIÈRES VENTES */}
-                  <div className="admin-bottom-trio">
-                    <div className="panel chart-card">
+                  {/* LIGNE 2 : ACTIVITÉ OPÉRATIONNELLE (ZÉRO DOUBLON DE GRAPHIQUE) */}
+                  <div className="admin-charts-grid">
+                    <div className="panel">
                       <div className="chart-head">
-                        <h3>Moyens de paiement</h3>
-                      </div>
-                      <div className="vbar-chart vbar-compact">
-                        <div className="vbar-columns">
-                          {paymentMethods.map((m, i) => {
-                            const hPct = Math.max(16, Math.round((m.amount / maxMethodAmt) * 100));
-                            return (
-                              <div key={m.name} className="vbar-col" title={`${m.name} : ${formatFcfa(m.amount)}`}>
-                                <span className="vbar-value">{Math.round(m.amount / 1000 * 10) / 10}k</span>
-                                <div className="vbar-track">
-                                  <div className={`vbar-bar ${i === 0 ? 'vbar-deep' : i === 1 ? 'vbar-emerald' : 'vbar-leaf'}`} style={{ height: `${hPct}%` }} />
-                                </div>
-                                <span className="vbar-label">{m.name}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="panel chart-card gauge-card">
-                      <div className="chart-head">
-                        <h3>Santé du Parc</h3>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('parc')}>GMAO</button>
-                      </div>
-                      <div className="radial-gauge">
-                        <svg viewBox="0 0 120 120" className="gauge-svg">
-                          <circle cx="60" cy="60" r="46" fill="none" stroke="#eaf5ee" strokeWidth="12" />
-                          <circle
-                            cx="60"
-                            cy="60"
-                            r="46"
-                            fill="none"
-                            stroke="#138a55"
-                            strokeWidth="12"
-                            strokeLinecap="round"
-                            strokeDasharray={`${(parcHealthPct / 100) * 289} 289`}
-                            transform="rotate(-90 60 60)"
-                          />
-                          <text x="60" y="58" textAnchor="middle" fontSize="20" fontWeight="800" fill="#063320">
-                            {parcHealthPct}%
-                          </text>
-                          <text x="60" y="74" textAnchor="middle" fontSize="9" fill="#466356">
-                            Opérationnel
-                          </text>
-                        </svg>
-                        <small style={{ color: 'var(--muted)', textAlign: 'center' }}>
-                          {operationalCount} sur {machines.length} machines prêtes · {openAnomalies} anomalie(s)
-                        </small>
-                      </div>
-                    </div>
-
-                    <div className="panel chart-card">
-                      <div className="chart-head">
-                        <h3>Activité récente</h3>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('finance')}>Voir</button>
+                        <h3>Dernières transactions</h3>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('finance')}>Tout voir →</button>
                       </div>
                       {overview.transactions.slice(0, 4).map((t: any, idx: number) => (
                         <div key={idx} className="activity-row">
                           <div>
-                            <strong>{t.buyer_name}</strong>
-                            <small>{t.kind} · {t.payment_method}</small>
+                            <strong>{t.item_title}</strong>
+                            <small>{t.buyer_name} · {t.payment_method}</small>
                           </div>
-                          <strong style={{ color: '#09402b', fontSize: 13 }}>{formatFcfa(t.amount_paid)}</strong>
+                          <strong style={{ color: '#09402b', fontSize: 13.5 }}>{formatFcfa(t.amount_paid)}</strong>
                         </div>
                       ))}
+                    </div>
+
+                    <div className="panel">
+                      <div className="chart-head">
+                        <h3>Prochaines réservations machines</h3>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('operations')}>Gérer →</button>
+                      </div>
+                      {overview.bookings.length === 0 ? (
+                        <p style={{ color: 'var(--muted)', margin: 0 }}>Aucune réservation à venir.</p>
+                      ) : (
+                        overview.bookings.slice(0, 4).map((b: any) => (
+                          <div key={b.id} className="activity-row">
+                            <div>
+                              <strong>{b.machine_name}</strong>
+                              <small>{b.user_name} · {b.project_note || 'Atelier libre'}</small>
+                            </div>
+                            <span className="badge">{b.booking_date} · {b.time_slot}</span>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>
