@@ -9,7 +9,7 @@ import { downloadCoursePdf } from '../utils/pdfExport';
 const JOURNEY = [
   { num: '01', title: 'Se former', sub: 'Modules vidéo & pratiques' },
   { num: '02', title: 'S’inscrire', sub: 'Wave · Orange Money · Carte' },
-  { num: '03', title: 'Télécharger', sub: 'Plans STL, DXF & SVG' },
+  { num: '03', title: 'Télécharger', sub: 'Tutoriel PDF & ressources' },
   { num: '04', title: 'Fabriquer', sub: 'Accès machines UniPod' },
 ];
 
@@ -19,6 +19,8 @@ export const CatalogPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Toutes');
   const [selectedDetail, setSelectedDetail] = useState<CourseDetailResponse | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
+  const [loadingCourseId, setLoadingCourseId] = useState<number | null>(null);
   const [payMethod, setPayMethod] = useState('Wave');
   const [enrolling, setEnrolling] = useState(false);
 
@@ -41,11 +43,16 @@ export const CatalogPage: React.FC = () => {
   const categories = ['Toutes', ...Array.from(new Set(courses.map((c) => c.category)))];
 
   const openCourse = async (id: number) => {
+    setLoadingCourseId(id);
     try {
       const detail = await apiRequest<CourseDetailResponse>(`/api/courses/${id}`);
       setSelectedDetail(detail);
+      setActiveLessonId(detail.lessons[0]?.id ?? null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
       showToast(e.message, 'err');
+    } finally {
+      setLoadingCourseId(null);
     }
   };
 
@@ -61,7 +68,7 @@ export const CatalogPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ paymentMethod: payMethod }),
       });
-      showToast('Inscription validée.');
+      showToast('Inscription validée ! Vidéos et tutoriel PDF débloqués.');
       await openCourse(courseId);
     } catch (e: any) {
       showToast(e.message, 'err');
@@ -70,6 +77,221 @@ export const CatalogPage: React.FC = () => {
     }
   };
 
+  // ==================== VUE DÉDIÉE À UNE FORMATION (STYLE UDEMY / OPENCLASSROOMS) ====================
+  if (selectedDetail) {
+    const { course, lessons, hasAccess } = selectedDetail;
+    const currentLesson = lessons.find((l) => l.id === activeLessonId) || lessons[0];
+
+    return (
+      <section className="view animate-view">
+        {/* Bandeau haut vert foncé UASZ */}
+        <div className="course-detail-hero">
+          <div className="container">
+            <button
+              type="button"
+              className="course-back-btn"
+              onClick={() => {
+                setSelectedDetail(null);
+                setActiveLessonId(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              ← Retour aux formations
+            </button>
+            <div className="course-detail-badges">
+              <span>{course.category}</span>
+              <span>{course.level}</span>
+              <span>{course.duration}</span>
+              <span>{lessons.length} chapitres</span>
+            </div>
+            <h1>{course.title}</h1>
+            <p className="course-detail-lead">{course.description || course.summary}</p>
+            <div className="course-detail-trainer">
+              Formateur : <strong>{course.trainer_name}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Corps 2 colonnes : Lecteur & Chapitres à gauche + Carte Inscription/PDF à droite */}
+        <div className="container course-detail-layout">
+          <div className="course-detail-main">
+            {/* Lecteur principal du chapitre actif */}
+            {currentLesson && (
+              <div className="panel course-stage-card fade-up">
+                <div className="course-stage-head">
+                  <div>
+                    <span className="badge">Chapitre {currentLesson.position}</span>{' '}
+                    {currentLesson.is_free_preview && !hasAccess && (
+                      <span className="badge">Aperçu gratuit</span>
+                    )}
+                    {currentLesson.locked && <span className="badge">Verrouillé</span>}
+                    <h2 style={{ margin: '8px 0 0', fontSize: 21, color: '#063320' }}>
+                      {currentLesson.title}
+                    </h2>
+                  </div>
+                </div>
+
+                {currentLesson.locked ? (
+                  <div className="course-locked-stage">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <strong>Ce chapitre et sa vidéo sont réservés aux inscrits</strong>
+                    <p>Validez votre inscription pour débloquer immédiatement toutes les vidéos et le guide PDF.</p>
+                  </div>
+                ) : (
+                  <>
+                    <VideoTutorialPlayer
+                      videoUrl={currentLesson.video_url}
+                      category={course.category}
+                      lessonTitle={currentLesson.title}
+                      lessonPosition={currentLesson.position}
+                    />
+                    <p className="course-stage-text">{currentLesson.content}</p>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Programme / Liste des chapitres */}
+            <div className="panel" style={{ marginTop: 20 }}>
+              <h3 style={{ margin: '0 0 14px', color: '#063320' }}>
+                Programme du cours ({lessons.length} chapitres)
+              </h3>
+              <div className="course-chapters-list">
+                {lessons.map((l) => {
+                  const isActive = currentLesson?.id === l.id;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      className={`course-chapter-row ${isActive ? 'active' : ''} ${l.locked ? 'is-locked' : ''}`}
+                      onClick={() => setActiveLessonId(l.id)}
+                    >
+                      <div className="chapter-row-left">
+                        <span className="chapter-num">{String(l.position).padStart(2, '0')}</span>
+                        <div>
+                          <strong>{l.title}</strong>
+                          <small>
+                            {l.locked
+                              ? 'Verrouillé · Vidéo + cours'
+                              : l.is_free_preview && !hasAccess
+                                ? 'Aperçu gratuit · Vidéo YouTube incluse'
+                                : 'Débloqué · Vidéo YouTube incluse'}
+                          </small>
+                        </div>
+                      </div>
+                      <span className="chapter-status-tag">
+                        {l.locked ? 'Verrouillé' : isActive ? 'En lecture' : 'Ouvrir'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Colonne latérale sticky : Paiement ou Téléchargement PDF */}
+          <aside className="course-detail-sidebar">
+            <div className="panel course-purchase-card">
+              <div className="course-sidebar-visual">
+                <CategoryVisual category={course.category} />
+              </div>
+
+              <div className="course-purchase-body">
+                <div className="course-price-display">{formatFcfa(course.price)}</div>
+
+                {!hasAccess ? (
+                  <>
+                    <div className="course-included-badge">
+                      Vidéos complètes + PDF inclus après inscription
+                    </div>
+
+                    <label className="course-pay-label">
+                      Moyen de paiement
+                      <select
+                        value={payMethod}
+                        onChange={(e) => setPayMethod(e.target.value)}
+                      >
+                        <option value="Wave">Wave Sénégal</option>
+                        <option value="Orange Money">Orange Money</option>
+                        <option value="Carte Bancaire">Carte Bancaire</option>
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="btn btn-violet"
+                      style={{ width: '100%' }}
+                      disabled={enrolling}
+                      onClick={() => handleEnroll(course.id)}
+                    >
+                      {enrolling ? 'Validation en cours...' : `S'inscrire · ${formatFcfa(course.price)}`}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ width: '100%' }}
+                      onClick={() =>
+                        addToCart({
+                          kind: 'course',
+                          id: course.id,
+                          title: course.title,
+                          price: course.price,
+                          meta: course.category,
+                        })
+                      }
+                    >
+                      + Ajouter au panier
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="course-unlocked-banner">
+                      Accès complet actif · Tous les chapitres et vidéos sont débloqués
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-violet"
+                      style={{ width: '100%' }}
+                      onClick={() => {
+                        downloadCoursePdf(course, lessons);
+                        showToast('Tutoriel PDF téléchargé.');
+                      }}
+                    >
+                      ↓ Télécharger le tutoriel PDF
+                    </button>
+
+                    {user?.role === 'student' && (
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        style={{ width: '100%' }}
+                        onClick={() => setView('my-courses')}
+                      >
+                        Ouvrir dans Mon Espace →
+                      </button>
+                    )}
+                  </>
+                )}
+
+                <ul className="course-perks-list">
+                  <li>{lessons.length} chapitres + tutoriels vidéo YouTube</li>
+                  <li>Guide PDF téléchargeable après inscription</li>
+                  <li>Accès illimité 24/7 depuis votre espace</li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    );
+  }
+
+  // ==================== VUE CATALOGUE DES FORMATIONS ====================
   return (
     <section className="view animate-view">
       <div className="hero-banner hero-modern">
@@ -80,7 +302,7 @@ export const CatalogPage: React.FC = () => {
             <span className="hero-kicker">FabLab UniPod · UASZ</span>
             <h1>Concevez. Apprenez. Fabriquez.</h1>
             <p className="hero-desc">
-              Formations pratiques, modèles numériques et machines de prototypage sur le campus de Ziguinchor.
+              Formations pratiques, tutoriels vidéo et guides PDF pour maîtriser les machines du campus.
             </p>
             <div className="hero-pills">
               <a href="#coursesSection" className="hero-pill-btn">Explorer les formations</a>
@@ -96,12 +318,12 @@ export const CatalogPage: React.FC = () => {
               <span>Formations</span>
             </div>
             <div className="hero-stat-item">
-              <strong>4</strong>
-              <span>Pôles Machines</span>
+              <strong>Vidéo</strong>
+              <span>Tutoriels intégrés</span>
             </div>
             <div className="hero-stat-item">
-              <strong>100%</strong>
-              <span>Pratique</span>
+              <strong>PDF</strong>
+              <span>Guides inclus</span>
             </div>
             <div className="hero-stat-item">
               <strong>24/7</strong>
@@ -112,7 +334,6 @@ export const CatalogPage: React.FC = () => {
         <div className="hero-slant" aria-hidden="true" />
       </div>
 
-      {/* 4 ETAPES ULTRA-COMPACTES */}
       <div className="container journey-strip">
         {JOURNEY.map((j, i) => (
           <div key={j.num} className={`journey-card fade-up delay-${(i % 4) + 1}`}>
@@ -123,7 +344,6 @@ export const CatalogPage: React.FC = () => {
         ))}
       </div>
 
-      {/* CATALOGUE VISUEL */}
       <div id="coursesSection" className="cream-band">
         <div className="container">
           <div className="band-head">
@@ -156,7 +376,12 @@ export const CatalogPage: React.FC = () => {
 
           <div className="visual-courses-grid">
             {courses.map((c, idx) => (
-              <article key={c.id} className={`visual-course-card shein-card fade-up delay-${(idx % 4) + 1}`}>
+              <article
+                key={c.id}
+                className={`visual-course-card shein-card fade-up delay-${(idx % 4) + 1}`}
+                style={{ cursor: 'pointer' }}
+                onClick={() => openCourse(c.id)}
+              >
                 <div className="shein-media">
                   <CategoryVisual category={c.category} />
                   <div className="shein-overlay">
@@ -166,14 +391,22 @@ export const CatalogPage: React.FC = () => {
                       <button
                         type="button"
                         className="shein-btn-ghost"
-                        onClick={() =>
-                          addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category })
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category });
+                        }}
                       >
                         + Panier
                       </button>
-                      <button type="button" className="shein-btn-primary" onClick={() => openCourse(c.id)}>
-                        Voir le cours
+                      <button
+                        type="button"
+                        className="shein-btn-primary"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openCourse(c.id);
+                        }}
+                      >
+                        {loadingCourseId === c.id ? 'Ouverture...' : 'Voir le cours'}
                       </button>
                     </div>
                   </div>
@@ -185,98 +418,9 @@ export const CatalogPage: React.FC = () => {
               </article>
             ))}
           </div>
-
-          {selectedDetail && (
-            <div className="inline-course-panel fade-up" style={{ marginTop: 28 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-                <div>
-                  <span className="badge">{selectedDetail.course.category}</span>{' '}
-                  <span className="badge">{selectedDetail.course.level}</span>
-                  <h3 style={{ margin: '10px 0 6px' }}>{selectedDetail.course.title}</h3>
-                  <p style={{ color: 'var(--muted)', margin: 0 }}>{selectedDetail.course.description}</p>
-                  <p style={{ fontSize: 13, marginTop: 8 }}>
-                    {selectedDetail.course.trainer_name} · <strong>{formatFcfa(selectedDetail.course.price)}</strong>
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn-violet btn-sm"
-                    onClick={() => {
-                      downloadCoursePdf(selectedDetail.course, selectedDetail.lessons);
-                      showToast('Tutoriel PDF téléchargé.');
-                    }}
-                  >
-                    ↓ Tutoriel PDF
-                  </button>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelectedDetail(null)}>
-                    Fermer
-                  </button>
-                </div>
-              </div>
-
-              {!selectedDetail.hasAccess ? (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '16px 0', flexWrap: 'wrap' }}>
-                  <select
-                    value={payMethod}
-                    onChange={(e) => setPayMethod(e.target.value)}
-                    style={{ padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border)' }}
-                  >
-                    <option value="Wave">Wave Sénégal</option>
-                    <option value="Orange Money">Orange Money</option>
-                    <option value="Carte Bancaire">Carte Bancaire</option>
-                  </select>
-                  <button
-                    type="button"
-                    className="btn btn-violet"
-                    disabled={enrolling}
-                    onClick={() => handleEnroll(selectedDetail.course.id)}
-                  >
-                    {enrolling ? 'Validation...' : `S'inscrire · ${formatFcfa(selectedDetail.course.price)}`}
-                  </button>
-                </div>
-              ) : (
-                <div style={{ padding: '10px 14px', background: '#e6f5ec', color: '#063320', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
-                  Accès complet actif · Vidéos &amp; PDF débloqués
-                </div>
-              )}
-
-              <div className="lesson-list" style={{ marginTop: 14 }}>
-                {selectedDetail.lessons.map((l) => (
-                  <div key={l.id} className="lesson-item open">
-                    <div className="lesson-head">
-                      <strong>
-                        {l.position}. {l.title}{' '}
-                        {l.is_free_preview && <span className="badge">Aperçu libre</span>}
-                        {l.locked && <span className="badge">Verrouillé</span>}
-                      </strong>
-                    </div>
-                    <div className="lesson-collapse">
-                      <div className="lesson-body">
-                        {l.locked ? (
-                          'Inscrivez-vous pour accéder à ce chapitre et sa vidéo.'
-                        ) : (
-                          <>
-                            <p style={{ margin: '0 0 12px' }}>{l.content}</p>
-                            <VideoTutorialPlayer
-                              videoUrl={l.video_url}
-                              category={selectedDetail.course.category}
-                              lessonTitle={l.title}
-                              lessonPosition={l.position}
-                            />
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* CTA PRATIQUE COMPACT */}
       <div className="lilac-band">
         <div className="container cta-inline-banner">
           <div>
