@@ -58,6 +58,7 @@ public class TrainerController {
             m.put("price", c.getPrice());
             m.put("currency", c.getCurrency());
             m.put("duration", c.getDuration());
+            m.put("summary", c.getSummary());
             m.put("cover_emoji", c.getCoverEmoji());
             m.put("sales_count", enrs.size());
             m.put("revenue", rev);
@@ -72,6 +73,10 @@ public class TrainerController {
             m.put("title", d.getTitle());
             m.put("machine_type", d.getMachineType());
             m.put("file_format", d.getFileFormat());
+            m.put("material", d.getMaterial());
+            m.put("dimensions", d.getDimensions());
+            m.put("summary", d.getSummary());
+            m.put("download_filename", d.getDownloadFilename());
             m.put("price", d.getPrice());
             m.put("sales_count", buys.size());
             m.put("revenue", rev);
@@ -158,6 +163,28 @@ public class TrainerController {
         serviceRepo.save(s);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("ok", true));
+    }
+
+    @PutMapping("/services/{id}")
+    @Transactional
+    public Map<String, Object> updateService(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @RequestBody Map<String, Object> body
+    ) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        TrainerService s = serviceRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Prestation introuvable."));
+        if (!Objects.equals(s.getTrainer().getId(), user.getId()) && !"admin".equals(user.getRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Non autorisé.");
+        }
+        if (body.containsKey("title") && !str(body.get("title")).trim().isEmpty()) s.setTitle(str(body.get("title")).trim());
+        if (body.containsKey("category")) s.setCategory(nonEmpty(str(body.get("category")), s.getCategory()));
+        if (body.containsKey("delay_text")) s.setDelayText(nonEmpty(str(body.get("delay_text")), s.getDelayText()));
+        if (body.containsKey("price")) s.setPrice(Math.max(0, toInt(body.get("price"), s.getPrice())));
+        if (body.containsKey("description")) s.setDescription(nonEmpty(str(body.get("description")), s.getDescription()));
+        serviceRepo.save(s);
+        return Map.of("ok", true);
     }
 
     @PatchMapping("/services/{id}/toggle")

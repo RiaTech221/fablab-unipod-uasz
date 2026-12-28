@@ -189,6 +189,19 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", saved.getId(), "ok", true));
     }
 
+    @PutMapping("/users/{id}")
+    @Transactional
+    public Map<String, Object> updateUser(@PathVariable Long id, @AuthenticationPrincipal User admin, @RequestBody Map<String, Object> b) {
+        requireAdmin(admin);
+        User target = userRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Utilisateur introuvable."));
+        if (b.containsKey("name") && !str(b.get("name")).trim().isEmpty()) target.setName(str(b.get("name")).trim());
+        if (b.containsKey("email") && !str(b.get("email")).trim().isEmpty()) target.setEmail(str(b.get("email")).trim().toLowerCase());
+        if (b.containsKey("role") && List.of("student", "trainer", "admin").contains(str(b.get("role")))) target.setRole(str(b.get("role")));
+        if (b.containsKey("bio")) target.setBio(str(b.get("bio")).trim());
+        userRepo.save(target);
+        return Map.of("ok", true);
+    }
+
     @PatchMapping("/users/{id}/role")
     @Transactional
     public Map<String, Object> updateUserRole(@PathVariable Long id, @AuthenticationPrincipal User admin, @RequestBody Map<String, Object> b) {
@@ -290,6 +303,21 @@ public class AdminController {
         m.setQuantite(Math.max(1, toInt(b.get("quantite"), 1)));
         parcMachineRepo.save(m);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("ok", true));
+    }
+
+    @PutMapping("/parc/machines/{id}")
+    @Transactional
+    public Map<String, Object> updateParcMachine(@PathVariable Long id, @AuthenticationPrincipal User admin, @RequestBody Map<String, Object> b) {
+        requireAdmin(admin);
+        ParcMachine m = parcMachineRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Machine introuvable."));
+        if (b.containsKey("ref_inventaire") && !str(b.get("ref_inventaire")).trim().isEmpty()) m.setRefInventaire(str(b.get("ref_inventaire")).trim());
+        if (b.containsKey("equipement") && !str(b.get("equipement")).trim().isEmpty()) m.setEquipement(str(b.get("equipement")).trim());
+        if (b.containsKey("atelier")) m.setAtelier(nonEmpty(str(b.get("atelier")), m.getAtelier()));
+        if (b.containsKey("location")) m.setLocation(nonEmpty(str(b.get("location")), m.getLocation()));
+        if (b.containsKey("statut")) m.setStatut(nonEmpty(str(b.get("statut")), m.getStatut()));
+        if (b.containsKey("quantite")) m.setQuantite(Math.max(1, toInt(b.get("quantite"), m.getQuantite())));
+        parcMachineRepo.save(m);
+        return Map.of("ok", true);
     }
 
     @PatchMapping("/parc/machines/{id}/status")

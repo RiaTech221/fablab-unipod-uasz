@@ -33,7 +33,11 @@ export const AdminDashboard: React.FC = () => {
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('all');
   const [showAddUser, setShowAddUser] = useState(false);
+  const [editingUserId, setEditingUserId] = useState<number | null>(null);
   const [showAddMachine, setShowAddMachine] = useState(false);
+  const [editingMachineId, setEditingMachineId] = useState<number | null>(null);
+  const [editingCourse, setEditingCourse] = useState<any | null>(null);
+  const [editingDesign, setEditingDesign] = useState<any | null>(null);
   const [showAddPlan, setShowAddPlan] = useState(false);
   const [showAddLog, setShowAddLog] = useState(false);
   const [showAddAnomaly, setShowAddAnomaly] = useState(false);
@@ -83,15 +87,32 @@ export const AdminDashboard: React.FC = () => {
     load();
   }, []);
 
+  const startEditUser = (u: any) => {
+    setEditingUserId(u.id);
+    setUName(u.name || '');
+    setUEmail(u.email || '');
+    setURole(u.role || 'student');
+    setShowAddUser(true);
+  };
+
   // Actions
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiRequest('/api/admin/users', {
-        method: 'POST',
-        body: JSON.stringify({ name: uName, email: uEmail, password: uPassword, role: uRole }),
-      });
-      showToast('Utilisateur créé.');
+      if (editingUserId) {
+        await apiRequest(`/api/admin/users/${editingUserId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name: uName, email: uEmail, role: uRole }),
+        });
+        showToast('Utilisateur mis à jour.');
+      } else {
+        await apiRequest('/api/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({ name: uName, email: uEmail, password: uPassword, role: uRole }),
+        });
+        showToast('Utilisateur créé.');
+      }
+      setEditingUserId(null);
       setUName(''); setUEmail(''); setShowAddUser(false);
       await load();
     } catch (err: any) { showToast(err.message, 'err'); }
@@ -113,14 +134,39 @@ export const AdminDashboard: React.FC = () => {
     } catch (err: any) { showToast(err.message, 'err'); }
   };
 
-  const handlePriceEdit = async (kind: 'courses' | 'designs', id: number, currentPrice: number) => {
-    const raw = window.prompt('Nouveau tarif en FCFA :', String(currentPrice));
-    if (raw === null) return;
-    const price = Math.max(0, Math.round(Number(raw)));
-    if (Number.isNaN(price)) return;
+  const handleSaveCourseEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCourse) return;
     try {
-      await apiRequest(`/api/admin/${kind}/${id}/price`, { method: 'PATCH', body: JSON.stringify({ price }) });
-      showToast('Tarif mis à jour.');
+      await apiRequest(`/api/courses/${editingCourse.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          title: editingCourse.title,
+          category: editingCourse.category,
+          price: Number(editingCourse.price) || 0,
+        }),
+      });
+      showToast('Formation mise à jour.');
+      setEditingCourse(null);
+      await load();
+    } catch (err: any) { showToast(err.message, 'err'); }
+  };
+
+  const handleSaveDesignEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDesign) return;
+    try {
+      await apiRequest(`/api/designs/${editingDesign.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          title: editingDesign.title,
+          machine_type: editingDesign.machine_type,
+          file_format: editingDesign.file_format,
+          price: Number(editingDesign.price) || 0,
+        }),
+      });
+      showToast('Design mis à jour.');
+      setEditingDesign(null);
       await load();
     } catch (err: any) { showToast(err.message, 'err'); }
   };
@@ -157,14 +203,27 @@ export const AdminDashboard: React.FC = () => {
     } catch (err: any) { showToast(err.message, 'err'); }
   };
 
+  const startEditMachine = (m: any) => {
+    setEditingMachineId(m.id);
+    setMRef(m.refInventaire || '');
+    setMEq(m.equipement || '');
+    setMAtelier(m.atelier || '');
+    setMLoc(m.location || '');
+    setShowAddMachine(true);
+  };
+
   const handleAddMachine = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiRequest('/api/admin/parc/machines', {
-        method: 'POST',
-        body: JSON.stringify({ ref_inventaire: mRef, equipement: mEq, atelier: mAtelier, location: mLoc }),
-      });
-      showToast('Équipement ajouté au parc.');
+      const payload = { ref_inventaire: mRef, equipement: mEq, atelier: mAtelier, location: mLoc };
+      if (editingMachineId) {
+        await apiRequest(`/api/admin/parc/machines/${editingMachineId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Équipement mis à jour.');
+      } else {
+        await apiRequest('/api/admin/parc/machines', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Équipement ajouté au parc.');
+      }
+      setEditingMachineId(null);
       setMRef(''); setMEq(''); setShowAddMachine(false);
       await load();
     } catch (err: any) { showToast(err.message, 'err'); }
@@ -574,7 +633,7 @@ export const AdminDashboard: React.FC = () => {
                       <div className="admin-table-wrap">
                         <table className="admin-table">
                           <thead>
-                            <tr><th>Réf</th><th>Équipement</th><th>Atelier / Zone</th><th>Qté</th><th>Statut</th></tr>
+                            <tr><th>Réf</th><th>Équipement</th><th>Atelier / Zone</th><th>Qté</th><th>Statut</th><th>Action</th></tr>
                           </thead>
                           <tbody>
                             {parc.machines.map((m: any) => (
@@ -593,6 +652,11 @@ export const AdminDashboard: React.FC = () => {
                                     <option value="En maintenance">En maintenance</option>
                                     <option value="Hors service">Hors service</option>
                                   </select>
+                                </td>
+                                <td>
+                                  <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditMachine(m)}>
+                                    Modifier
+                                  </button>
                                 </td>
                               </tr>
                             ))}
@@ -804,7 +868,10 @@ export const AdminDashboard: React.FC = () => {
                                 <option value="admin">admin</option>
                               </select>
                             </td>
-                            <td>
+                            <td style={{ display: 'flex', gap: 6 }}>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditUser(u)}>
+                                Modifier
+                              </button>
                               {u.id !== user?.id && (
                                 <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteUser(u.id)}>
                                   Supprimer
@@ -824,6 +891,15 @@ export const AdminDashboard: React.FC = () => {
                 <div className="fade-up" style={{ display: 'grid', gap: 18 }}>
                   <div className="panel">
                     <div className="chart-head"><h3>Formations ({overview.courses.length})</h3></div>
+                    {editingCourse && (
+                      <form className="inline-admin-form" onSubmit={handleSaveCourseEdit}>
+                        <input required value={editingCourse.title} onChange={(e) => setEditingCourse({ ...editingCourse, title: e.target.value })} placeholder="Titre" />
+                        <input required value={editingCourse.category} onChange={(e) => setEditingCourse({ ...editingCourse, category: e.target.value })} placeholder="Catégorie" />
+                        <input required type="number" min={0} value={editingCourse.price} onChange={(e) => setEditingCourse({ ...editingCourse, price: Number(e.target.value) })} placeholder="Tarif FCFA" />
+                        <button type="submit" className="btn btn-violet btn-sm">Enregistrer</button>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingCourse(null)}>Annuler</button>
+                      </form>
+                    )}
                     <div className="admin-table-wrap">
                       <table className="admin-table">
                         <thead><tr><th>Titre</th><th>Catégorie</th><th>Formateur</th><th>Ventes</th><th>Tarif</th><th>Actions</th></tr></thead>
@@ -836,7 +912,7 @@ export const AdminDashboard: React.FC = () => {
                               <td>{c.sales_count}</td>
                               <td><strong>{formatFcfa(c.price)}</strong></td>
                               <td style={{ display: 'flex', gap: 6 }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => handlePriceEdit('courses', c.id, c.price)}>Tarif</button>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingCourse({ ...c })}>Modifier</button>
                                 <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteCatalogItem('courses', c.id)}>Supprimer</button>
                               </td>
                             </tr>
@@ -848,6 +924,16 @@ export const AdminDashboard: React.FC = () => {
 
                   <div className="panel">
                     <div className="chart-head"><h3>Boutique Designs ({overview.designs.length})</h3></div>
+                    {editingDesign && (
+                      <form className="inline-admin-form" onSubmit={handleSaveDesignEdit}>
+                        <input required value={editingDesign.title} onChange={(e) => setEditingDesign({ ...editingDesign, title: e.target.value })} placeholder="Titre" />
+                        <input required value={editingDesign.machine_type} onChange={(e) => setEditingDesign({ ...editingDesign, machine_type: e.target.value })} placeholder="Machine" />
+                        <input required value={editingDesign.file_format} onChange={(e) => setEditingDesign({ ...editingDesign, file_format: e.target.value })} placeholder="Format" />
+                        <input required type="number" min={0} value={editingDesign.price} onChange={(e) => setEditingDesign({ ...editingDesign, price: Number(e.target.value) })} placeholder="Tarif FCFA" />
+                        <button type="submit" className="btn btn-violet btn-sm">Enregistrer</button>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingDesign(null)}>Annuler</button>
+                      </form>
+                    )}
                     <div className="admin-table-wrap">
                       <table className="admin-table">
                         <thead><tr><th>Modèle</th><th>Machine</th><th>Format</th><th>Ventes</th><th>Tarif</th><th>Actions</th></tr></thead>
@@ -860,7 +946,7 @@ export const AdminDashboard: React.FC = () => {
                               <td>{d.sales_count}</td>
                               <td><strong>{formatFcfa(d.price)}</strong></td>
                               <td style={{ display: 'flex', gap: 6 }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => handlePriceEdit('designs', d.id, d.price)}>Tarif</button>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingDesign({ ...d })}>Modifier</button>
                                 <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteCatalogItem('designs', d.id)}>Supprimer</button>
                               </td>
                             </tr>

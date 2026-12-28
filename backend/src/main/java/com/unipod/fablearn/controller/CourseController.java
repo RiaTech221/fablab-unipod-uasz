@@ -142,6 +142,30 @@ public class CourseController {
                 .body(Map.of("id", c.getId(), "message", "Cours publié avec succès !"));
     }
 
+    @PutMapping("/courses/{id}")
+    @Transactional
+    public Map<String, Object> updateCourse(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @RequestBody Map<String, Object> body
+    ) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        Course c = courseRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Cours introuvable."));
+        if (!Objects.equals(c.getTrainer().getId(), user.getId()) && !"admin".equals(user.getRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Action non autorisée.");
+        }
+        if (body.containsKey("title") && !str(body.get("title")).trim().isEmpty()) c.setTitle(str(body.get("title")).trim());
+        if (body.containsKey("category")) c.setCategory(nonEmpty(str(body.get("category")), c.getCategory()));
+        if (body.containsKey("level")) c.setLevel(nonEmpty(str(body.get("level")), c.getLevel()));
+        if (body.containsKey("duration")) c.setDuration(nonEmpty(str(body.get("duration")), c.getDuration()));
+        if (body.containsKey("price")) c.setPrice(Math.max(0, toInt(body.get("price"), c.getPrice())));
+        if (body.containsKey("summary")) c.setSummary(nonEmpty(str(body.get("summary")), c.getSummary()));
+        if (body.containsKey("description")) c.setDescription(nonEmpty(str(body.get("description")), c.getDescription()));
+        courseRepo.save(c);
+        return Map.of("ok", true, "course", toCourseDto(c));
+    }
+
     @DeleteMapping("/courses/{id}")
     @Transactional
     public Map<String, Object> deleteCourse(@PathVariable Long id, @AuthenticationPrincipal User user) {

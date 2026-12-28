@@ -114,6 +114,34 @@ public class DesignController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", d.getId(), "message", "Modèle publié !"));
     }
 
+    @PutMapping("/{id}")
+    @Transactional
+    public Map<String, Object> updateDesign(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @RequestBody Map<String, Object> body
+    ) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        Design d = designRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Modèle introuvable."));
+        if (!Objects.equals(d.getTrainer().getId(), user.getId()) && !"admin".equals(user.getRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Action non autorisée.");
+        }
+        if (body.containsKey("title") && !str(body.get("title")).trim().isEmpty()) d.setTitle(str(body.get("title")).trim());
+        if (body.containsKey("machine_type")) d.setMachineType(nonEmpty(str(body.get("machine_type")), d.getMachineType()));
+        if (body.containsKey("file_format")) d.setFileFormat(nonEmpty(str(body.get("file_format")), d.getFileFormat()));
+        if (body.containsKey("material")) d.setMaterial(nonEmpty(str(body.get("material")), d.getMaterial()));
+        if (body.containsKey("dimensions")) d.setDimensions(nonEmpty(str(body.get("dimensions")), d.getDimensions()));
+        if (body.containsKey("price")) d.setPrice(Math.max(0, toInt(body.get("price"), d.getPrice())));
+        if (body.containsKey("summary")) d.setSummary(nonEmpty(str(body.get("summary")), d.getSummary()));
+        if (body.containsKey("download_filename")) {
+            d.setDownloadFilename(nonEmpty(str(body.get("download_filename")), d.getDownloadFilename())
+                    .replaceAll("[^a-zA-Z0-9._-]", "-"));
+        }
+        designRepo.save(d);
+        return Map.of("ok", true);
+    }
+
     @DeleteMapping("/{id}")
     @Transactional
     public Map<String, Object> deleteDesign(@PathVariable Long id, @AuthenticationPrincipal User user) {

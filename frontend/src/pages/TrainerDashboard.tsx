@@ -28,10 +28,13 @@ export const TrainerDashboard: React.FC = () => {
   const [hoveredDonut, setHoveredDonut] = useState<'courses' | 'designs' | null>(null);
   const [salesFilter, setSalesFilter] = useState<'all' | 'Formation' | 'Design'>('all');
 
-  // Collapsible creation panels
+  // Collapsible creation / edit panels
   const [showNewCourse, setShowNewCourse] = useState(false);
+  const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
   const [showNewDesign, setShowNewDesign] = useState(false);
+  const [editingDesignId, setEditingDesignId] = useState<number | null>(null);
   const [showNewService, setShowNewService] = useState(false);
+  const [editingServiceId, setEditingServiceId] = useState<number | null>(null);
 
   // Course form
   const [courseTitle, setCourseTitle] = useState('');
@@ -77,27 +80,55 @@ export const TrainerDashboard: React.FC = () => {
     load();
   }, []);
 
+  const startEditCourse = (c: any) => {
+    setEditingCourseId(c.id);
+    setCourseTitle(c.title || '');
+    setCourseCat(c.category || 'Impression 3D');
+    setCourseLevel(c.level || 'Débutant');
+    setCourseDuration(c.duration || '2h 00');
+    setCoursePrice(c.price || 0);
+    setCourseSummary(c.summary || '');
+    setShowNewCourse(true);
+  };
+
   const handlePublishCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiRequest('/api/courses', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: courseTitle,
-          category: courseCat,
-          level: courseLevel,
-          duration: courseDuration,
-          price: coursePrice,
-          summary: courseSummary,
-          description: courseSummary,
-          lessons: lessons.map((l) => ({
-            title: l.title || 'Chapitre',
-            content: l.content || courseSummary,
-            is_free_preview: l.is_free_preview,
-          })),
-        }),
-      });
-      showToast('Formation publiée avec succès.');
+      if (editingCourseId) {
+        await apiRequest(`/api/courses/${editingCourseId}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            title: courseTitle,
+            category: courseCat,
+            level: courseLevel,
+            duration: courseDuration,
+            price: coursePrice,
+            summary: courseSummary,
+            description: courseSummary,
+          }),
+        });
+        showToast('Formation mise à jour.');
+      } else {
+        await apiRequest('/api/courses', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: courseTitle,
+            category: courseCat,
+            level: courseLevel,
+            duration: courseDuration,
+            price: coursePrice,
+            summary: courseSummary,
+            description: courseSummary,
+            lessons: lessons.map((l) => ({
+              title: l.title || 'Chapitre',
+              content: l.content || courseSummary,
+              is_free_preview: l.is_free_preview,
+            })),
+          }),
+        });
+        showToast('Formation publiée avec succès.');
+      }
+      setEditingCourseId(null);
       setCourseTitle('');
       setCourseSummary('');
       setLessons([{ title: 'Introduction & prise en main', content: '', is_free_preview: true }]);
@@ -118,23 +149,40 @@ export const TrainerDashboard: React.FC = () => {
     }
   };
 
+  const startEditDesign = (d: any) => {
+    setEditingDesignId(d.id);
+    setDTitle(d.title || '');
+    setDMachine(d.machine_type || 'Découpe Laser');
+    setDFormat(d.file_format || 'SVG / DXF');
+    setDMaterial(d.material || 'Contreplaqué 3 mm');
+    setDDimensions(d.dimensions || '150 x 100 x 60 mm');
+    setDPrice(d.price || 0);
+    setDSummary(d.summary || '');
+    setDFilename(d.download_filename || 'modele-unipod.svg');
+    setShowNewDesign(true);
+  };
+
   const handlePublishDesign = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiRequest('/api/designs', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: dTitle,
-          machine_type: dMachine,
-          file_format: dFormat,
-          material: dMaterial,
-          dimensions: dDimensions,
-          price: dPrice,
-          summary: dSummary,
-          download_filename: dFilename,
-        }),
-      });
-      showToast('Design publié dans la boutique.');
+      const payload = {
+        title: dTitle,
+        machine_type: dMachine,
+        file_format: dFormat,
+        material: dMaterial,
+        dimensions: dDimensions,
+        price: dPrice,
+        summary: dSummary,
+        download_filename: dFilename,
+      };
+      if (editingDesignId) {
+        await apiRequest(`/api/designs/${editingDesignId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Design mis à jour.');
+      } else {
+        await apiRequest('/api/designs', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Design publié dans la boutique.');
+      }
+      setEditingDesignId(null);
       setDTitle('');
       setDSummary('');
       setShowNewDesign(false);
@@ -154,20 +202,34 @@ export const TrainerDashboard: React.FC = () => {
     }
   };
 
+  const startEditService = (s: any) => {
+    setEditingServiceId(s.id);
+    setSvcTitle(s.title || '');
+    setSvcCat(s.category || 'Prestation FabLab');
+    setSvcDelay(s.delay_text || '48h');
+    setSvcPrice(s.price || 0);
+    setSvcDesc(s.description || '');
+    setShowNewService(true);
+  };
+
   const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiRequest('/api/trainer/services', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: svcTitle,
-          category: svcCat,
-          delay_text: svcDelay,
-          price: svcPrice,
-          description: svcDesc,
-        }),
-      });
-      showToast('Prestation ajoutée.');
+      const payload = {
+        title: svcTitle,
+        category: svcCat,
+        delay_text: svcDelay,
+        price: svcPrice,
+        description: svcDesc,
+      };
+      if (editingServiceId) {
+        await apiRequest(`/api/trainer/services/${editingServiceId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Prestation mise à jour.');
+      } else {
+        await apiRequest('/api/trainer/services', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Prestation ajoutée.');
+      }
+      setEditingServiceId(null);
       setSvcTitle('');
       setSvcDesc('');
       setShowNewService(false);
@@ -434,14 +496,14 @@ export const TrainerDashboard: React.FC = () => {
                   <div className="fade-up" style={{ display: 'grid', gap: 18 }}>
                     <div className="chart-head" style={{ marginBottom: 0 }}>
                       <h3>Catalogue de mes formations ({dash.courses.length})</h3>
-                      <button type="button" className="btn btn-violet btn-sm" onClick={() => setShowNewCourse(!showNewCourse)}>
+                      <button type="button" className="btn btn-violet btn-sm" onClick={() => { setEditingCourseId(null); setShowNewCourse(!showNewCourse); }}>
                         {showNewCourse ? 'Fermer le formulaire' : '+ Nouvelle formation'}
                       </button>
                     </div>
 
                     {showNewCourse && (
                       <div className="panel fade-up">
-                        <h3 style={{ marginTop: 0 }}>Publier une formation</h3>
+                        <h3 style={{ marginTop: 0 }}>{editingCourseId ? 'Modifier la formation' : 'Publier une formation'}</h3>
                         <form className="form-stack" onSubmit={handlePublishCourse}>
                           <div className="form-row">
                             <label>Titre *<input type="text" required value={courseTitle} onChange={(e) => setCourseTitle(e.target.value)} placeholder="Ex: Maîtriser la découpe laser" /></label>
@@ -513,8 +575,15 @@ export const TrainerDashboard: React.FC = () => {
                             ))}
                           </div>
 
-                          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <button type="submit" className="btn btn-violet">Publier la formation</button>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                            {editingCourseId && (
+                              <button type="button" className="btn btn-outline" onClick={() => { setEditingCourseId(null); setShowNewCourse(false); }}>
+                                Annuler
+                              </button>
+                            )}
+                            <button type="submit" className="btn btn-violet">
+                              {editingCourseId ? 'Enregistrer les modifications' : 'Publier la formation'}
+                            </button>
                           </div>
                         </form>
                       </div>
@@ -535,9 +604,14 @@ export const TrainerDashboard: React.FC = () => {
                                 <strong>{formatFcfa(c.price)}</strong>
                                 <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Revenu : {formatFcfa(c.revenue)}</div>
                               </div>
-                              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteCourse(c.id)}>
-                                Supprimer
-                              </button>
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditCourse(c)}>
+                                  Modifier
+                                </button>
+                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteCourse(c.id)}>
+                                  Supprimer
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </article>
@@ -551,14 +625,14 @@ export const TrainerDashboard: React.FC = () => {
                   <div className="fade-up" style={{ display: 'grid', gap: 18 }}>
                     <div className="chart-head" style={{ marginBottom: 0 }}>
                       <h3>Mes modèles numériques ({dash.designs.length})</h3>
-                      <button type="button" className="btn btn-violet btn-sm" onClick={() => setShowNewDesign(!showNewDesign)}>
+                      <button type="button" className="btn btn-violet btn-sm" onClick={() => { setEditingDesignId(null); setShowNewDesign(!showNewDesign); }}>
                         {showNewDesign ? 'Fermer le formulaire' : '+ Publier un design'}
                       </button>
                     </div>
 
                     {showNewDesign && (
                       <div className="panel fade-up">
-                        <h3 style={{ marginTop: 0 }}>Publier un nouveau modèle</h3>
+                        <h3 style={{ marginTop: 0 }}>{editingDesignId ? 'Modifier le design' : 'Publier un nouveau modèle'}</h3>
                         <form className="form-stack" onSubmit={handlePublishDesign}>
                           <div className="form-row">
                             <label>Titre *<input type="text" required value={dTitle} onChange={(e) => setDTitle(e.target.value)} placeholder="Ex: Boîtier capteur IoT" /></label>
@@ -578,8 +652,15 @@ export const TrainerDashboard: React.FC = () => {
                             <label>Nom du fichier<input type="text" value={dFilename} onChange={(e) => setDFilename(e.target.value)} /></label>
                           </div>
                           <label>Description *<textarea rows={2} required value={dSummary} onChange={(e) => setDSummary(e.target.value)} /></label>
-                          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <button type="submit" className="btn btn-violet">Publier le design</button>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                            {editingDesignId && (
+                              <button type="button" className="btn btn-outline" onClick={() => { setEditingDesignId(null); setShowNewDesign(false); }}>
+                                Annuler
+                              </button>
+                            )}
+                            <button type="submit" className="btn btn-violet">
+                              {editingDesignId ? 'Enregistrer les modifications' : 'Publier le design'}
+                            </button>
                           </div>
                         </form>
                       </div>
@@ -600,9 +681,14 @@ export const TrainerDashboard: React.FC = () => {
                                 <strong>{formatFcfa(d.price)}</strong>
                                 <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Revenu : {formatFcfa(d.revenue)}</div>
                               </div>
-                              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteDesign(d.id)}>
-                                Supprimer
-                              </button>
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditDesign(d)}>
+                                  Modifier
+                                </button>
+                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteDesign(d.id)}>
+                                  Supprimer
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </article>
@@ -616,7 +702,7 @@ export const TrainerDashboard: React.FC = () => {
                   <div className="panel fade-up">
                     <div className="chart-head">
                       <h3>Mes prestations ({dash.services.length})</h3>
-                      <button type="button" className="btn btn-violet btn-sm" onClick={() => setShowNewService(!showNewService)}>
+                      <button type="button" className="btn btn-violet btn-sm" onClick={() => { setEditingServiceId(null); setShowNewService(!showNewService); }}>
                         {showNewService ? 'Fermer' : '+ Nouvelle prestation'}
                       </button>
                     </div>
@@ -653,6 +739,9 @@ export const TrainerDashboard: React.FC = () => {
                                 </span>
                               </td>
                               <td style={{ display: 'flex', gap: 6 }}>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditService(s)}>
+                                  Modifier
+                                </button>
                                 <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleService(s.id)}>
                                   {s.active ? 'Pause' : 'Activer'}
                                 </button>

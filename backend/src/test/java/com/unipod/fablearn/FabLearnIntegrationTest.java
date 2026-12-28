@@ -182,5 +182,20 @@ class FabLearnIntegrationTest {
         mockMvc.perform(get("/api/admin/parc").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.machines", hasSize(greaterThanOrEqualTo(3))));
+
+        // Admin & Trainer PUT update endpoints
+        mockMvc.perform(put("/api/courses/1")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("price", 2200))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok", is(true)));
+
+        mockMvc.perform(put("/api/designs/1")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("price", 650))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok", is(true)));
     }
 }
