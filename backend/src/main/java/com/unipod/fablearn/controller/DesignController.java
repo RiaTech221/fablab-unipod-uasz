@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -155,6 +156,53 @@ public class DesignController {
         return Map.of("ok", true);
     }
 
+    private static final Set<String> ALLOWED_DESIGN_EXT = Set.of(
+            ".svg", ".dxf", ".stl", ".nc", ".gcode", ".obj", ".3mf", ".step", ".stp", ".zip"
+    );
+
+    @PostMapping(value = "/{id}/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public Map<String, Object> uploadDesignFile(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @RequestParam("file") MultipartFile file
+    ) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        Design d = designRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Modèle introuvable."));
+        if (!Objects.equals(d.getTrainer().getId(), user.getId()) && !"admin".equals(user.getRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Action non autorisée.");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Fichier vide.");
+        }
+        if (file.getSize() > 10L * 1024 * 1024) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le fichier ne doit pas dépasser 10 Mo.");
+        }
+        String rawName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "modele.svg";
+        String lower = rawName.toLowerCase();
+        boolean extOk = ALLOWED_DESIGN_EXT.stream().anyMatch(lower::endsWith);
+        if (!extOk) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Format non supporté. Formats acceptés : SVG, DXF, STL, NC, GCODE, OBJ, 3MF, STEP, ZIP.");
+        }
+        try {
+            byte[] bytes = file.getBytes();
+            String safeName = rawName.replaceAll("[^a-zA-Z0-9._-]", "-");
+            d.setDownloadFilename(safeName);
+            d.setDownloadContent("BASE64:" + Base64.getEncoder().encodeToString(bytes));
+            if (lower.endsWith(".svg")) {
+                String svgText = new String(bytes, StandardCharsets.UTF_8);
+                if (svgText.contains("<svg") && !svgText.toLowerCase().contains("<script")) {
+                    d.setSvgPreview(svgText);
+                }
+            }
+            designRepo.save(d);
+            return Map.of("ok", true, "download_filename", safeName);
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Erreur lors de l'enregistrement du fichier.");
+        }
+    }
+
     @PostMapping("/{id}/buy")
     @Transactional
     public ResponseEntity<Map<String, Object>> buyDesign(
@@ -209,11 +257,15 @@ public class DesignController {
 
         String safeFilename = nonEmpty(d.getDownloadFilename(), "modele-uasz.svg")
                 .replaceAll("[^a-zA-Z0-9._-]", "-");
+        String stored = d.getDownloadContent() != null ? d.getDownloadContent() : "";
+        byte[] payload = stored.startsWith("BASE64:")
+                ? Base64.getDecoder().decode(stored.substring(7))
+                : stored.getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeFilename + "\"")
                 .header("X-Content-Type-Options", "nosniff")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(d.getDownloadContent().getBytes(StandardCharsets.UTF_8));
+                .body(payload);
     }
 
     private static String str(Object o) { return o == null ? "" : String.valueOf(o); }

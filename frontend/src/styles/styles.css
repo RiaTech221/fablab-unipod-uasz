@@ -5590,3 +5590,74 @@ body.in-fullscreen-view .auth-split-card {
   grid-template-columns: 1fr 1.4fr;
   gap: 10px;
 }
+
+/* ===== VUE DÉDIÉE DESIGN & UPLOAD FICHIERS ===== */
+.design-detail-stage {
+  background: linear-gradient(135deg, #f4faf6 0%, #eaf5ee 100%);
+  border: 1px solid #d7e6de;
+  border-radius: 14px;
+  min-height: 260px;
+  padding: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.design-detail-stage svg {
+  width: 100%;
+  max-width: 440px;
+  max-height: 240px;
+  height: auto;
+}
+
+.design-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.design-specs-grid > div {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fcfa;
+  border: 1px solid #e2eee7;
+}
+
+.design-specs-grid span {
+  display: block;
+  font-size: 11.5px;
+  color: #466356;
+  margin-bottom: 4px;
+}
+
+.design-specs-grid strong {
+  font-size: 14px;
+  color: #063320;
+}
+
+.file-upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed #9fc9b2;
+  background: #f6fbf8;
+}
+
+.file-upload-field span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #063320;
+}
+
+.file-upload-field small {
+  font-size: 12px;
+  color: #138a55;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .design-specs-grid {
+    grid-template-columns: 1fr;
+  }
+}

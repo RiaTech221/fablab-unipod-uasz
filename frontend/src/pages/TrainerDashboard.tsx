@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiRequest, formatFcfa } from '../api/client';
+import { apiRequest, formatFcfa, uploadProtectedFile } from '../api/client';
 import { CategoryVisual, DualBrandLogos, SidebarIcon } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { ProfileView } from '../components/ProfileView';
@@ -44,6 +44,7 @@ export const TrainerDashboard: React.FC = () => {
   const [courseDuration, setCourseDuration] = useState('2h 00');
   const [coursePrice, setCoursePrice] = useState(1500);
   const [courseSummary, setCourseSummary] = useState('');
+  const [coursePdfFile, setCoursePdfFile] = useState<File | null>(null);
   const [lessons, setLessons] = useState<DraftLesson[]>([
     { title: 'Introduction & prise en main', content: '', video_url: '', is_free_preview: true },
   ]);
@@ -57,6 +58,7 @@ export const TrainerDashboard: React.FC = () => {
   const [dPrice, setDPrice] = useState(500);
   const [dSummary, setDSummary] = useState('');
   const [dFilename, setDFilename] = useState('modele-unipod.svg');
+  const [designFile, setDesignFile] = useState<File | null>(null);
 
   // Service form
   const [svcTitle, setSvcTitle] = useState('');
@@ -95,6 +97,7 @@ export const TrainerDashboard: React.FC = () => {
   const handlePublishCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      let savedCourseId = editingCourseId;
       if (editingCourseId) {
         await apiRequest(`/api/courses/${editingCourseId}`, {
           method: 'PUT',
@@ -108,9 +111,8 @@ export const TrainerDashboard: React.FC = () => {
             description: courseSummary,
           }),
         });
-        showToast('Formation mise à jour.');
       } else {
-        await apiRequest('/api/courses', {
+        const created = await apiRequest<{ id: number }>('/api/courses', {
           method: 'POST',
           body: JSON.stringify({
             title: courseTitle,
@@ -128,11 +130,16 @@ export const TrainerDashboard: React.FC = () => {
             })),
           }),
         });
-        showToast('Formation publiée avec succès.');
+        savedCourseId = created.id;
       }
+      if (coursePdfFile && savedCourseId) {
+        await uploadProtectedFile(`/api/courses/${savedCourseId}/pdf`, coursePdfFile);
+      }
+      showToast(editingCourseId ? 'Formation mise à jour.' : 'Formation publiée avec succès.');
       setEditingCourseId(null);
       setCourseTitle('');
       setCourseSummary('');
+      setCoursePdfFile(null);
       setLessons([{ title: 'Introduction & prise en main', content: '', video_url: '', is_free_preview: true }]);
       setShowNewCourse(false);
       await load();
@@ -177,16 +184,21 @@ export const TrainerDashboard: React.FC = () => {
         summary: dSummary,
         download_filename: dFilename,
       };
+      let savedDesignId = editingDesignId;
       if (editingDesignId) {
         await apiRequest(`/api/designs/${editingDesignId}`, { method: 'PUT', body: JSON.stringify(payload) });
-        showToast('Design mis à jour.');
       } else {
-        await apiRequest('/api/designs', { method: 'POST', body: JSON.stringify(payload) });
-        showToast('Design publié dans la boutique.');
+        const created = await apiRequest<{ id: number }>('/api/designs', { method: 'POST', body: JSON.stringify(payload) });
+        savedDesignId = created.id;
       }
+      if (designFile && savedDesignId) {
+        await uploadProtectedFile(`/api/designs/${savedDesignId}/file`, designFile);
+      }
+      showToast(editingDesignId ? 'Design mis à jour.' : 'Design publié dans la boutique.');
       setEditingDesignId(null);
       setDTitle('');
       setDSummary('');
+      setDesignFile(null);
       setShowNewDesign(false);
       await load();
     } catch (err: any) {
@@ -530,6 +542,16 @@ export const TrainerDashboard: React.FC = () => {
                           </div>
                           <label>Résumé *<textarea rows={2} required value={courseSummary} onChange={(e) => setCourseSummary(e.target.value)} /></label>
 
+                          <label className="file-upload-field">
+                            <span>Support PDF du cours (optionnel · max 10 Mo)</span>
+                            <input
+                              type="file"
+                              accept=".pdf,application/pdf"
+                              onChange={(e) => setCoursePdfFile(e.target.files?.[0] || null)}
+                            />
+                            {coursePdfFile && <small>Fichier sélectionné : {coursePdfFile.name}</small>}
+                          </label>
+
                           <div style={{ background: '#f4faf6', padding: 14, borderRadius: 10, border: '1px solid #d7e6de' }}>
                             <div className="chart-head" style={{ marginBottom: 10 }}>
                               <strong style={{ fontSize: 13.5, color: '#063320' }}>Chapitres / Leçons ({lessons.length})</strong>
@@ -657,6 +679,19 @@ export const TrainerDashboard: React.FC = () => {
                             <label>Nom du fichier<input type="text" value={dFilename} onChange={(e) => setDFilename(e.target.value)} /></label>
                           </div>
                           <label>Description *<textarea rows={2} required value={dSummary} onChange={(e) => setDSummary(e.target.value)} /></label>
+                          <label className="file-upload-field">
+                            <span>Fichier de fabrication (.svg, .dxf, .stl, .nc, .gcode, .step, .zip · max 10 Mo)</span>
+                            <input
+                              type="file"
+                              accept=".svg,.dxf,.stl,.nc,.gcode,.obj,.3mf,.step,.stp,.zip"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0] || null;
+                                setDesignFile(f);
+                                if (f) setDFilename(f.name);
+                              }}
+                            />
+                            {designFile && <small>Fichier prêt à l&apos;envoi : {designFile.name}</small>}
+                          </label>
                           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                             {editingDesignId && (
                               <button type="button" className="btn btn-outline" onClick={() => { setEditingDesignId(null); setShowNewDesign(false); }}>

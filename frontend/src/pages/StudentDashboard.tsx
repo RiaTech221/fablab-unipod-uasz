@@ -295,7 +295,19 @@ export const StudentDashboard: React.FC = () => {
                             <button
                               type="button"
                               className="btn btn-violet btn-sm"
-                              onClick={() => {
+                              onClick={async () => {
+                                if (activeCourse.course.has_pdf) {
+                                  try {
+                                    await downloadProtectedFile(
+                                      `/api/courses/${activeCourse.course.id}/pdf`,
+                                      activeCourse.course.pdf_filename || 'support-cours.pdf'
+                                    );
+                                    showToast('Support PDF téléchargé.');
+                                    return;
+                                  } catch {
+                                    // fallback
+                                  }
+                                }
                                 downloadCoursePdf(activeCourse.course, activeCourse.lessons);
                                 showToast('Guide PDF téléchargé.');
                               }}

@@ -42,6 +42,12 @@ public class Course {
     @Column(nullable = false, length = 50)
     private String duration = "2h";
 
+    @Column(name = "pdf_filename", length = 255)
+    private String pdfFilename;
+
+    @Column(name = "pdf_base64", columnDefinition = "LONGTEXT")
+    private String pdfBase64;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -67,6 +73,10 @@ public class Course {
     public void setCoverEmoji(String coverEmoji) { this.coverEmoji = coverEmoji; }
     public String getDuration() { return duration; }
     public void setDuration(String duration) { this.duration = duration; }
+    public String getPdfFilename() { return pdfFilename; }
+    public void setPdfFilename(String pdfFilename) { this.pdfFilename = pdfFilename; }
+    public String getPdfBase64() { return pdfBase64; }
+    public void setPdfBase64(String pdfBase64) { this.pdfBase64 = pdfBase64; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

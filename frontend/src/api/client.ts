@@ -61,6 +61,28 @@ export async function downloadProtectedFile(path: string, fallbackName: string) 
   URL.revokeObjectURL(url);
 }
 
+export async function uploadProtectedFile<T = any>(path: string, file: File): Promise<T> {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+  const text = await res.text();
+  let data: any = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { raw: text };
+  }
+  if (!res.ok) {
+    throw new Error(data.error || `Échec de l'envoi du fichier (${res.status})`);
+  }
+  return data as T;
+}
+
 export function formatFcfa(amount: number): string {
   return `${new Intl.NumberFormat('fr-FR').format(Math.round(amount || 0))} FCFA`;
 }

@@ -23,6 +23,8 @@ export interface Course {
   description: string;
   cover_emoji: string;
   duration: string;
+  has_pdf?: boolean;
+  pdf_filename?: string | null;
   lesson_count?: number;
   student_count?: number;
   sales_count?: number;

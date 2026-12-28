@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiRequest, formatFcfa } from '../api/client';
+import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
 import { CategoryVisual } from '../components/Icons';
 import { CheckoutSession, PaymentCheckoutModal } from '../components/PaymentCheckoutModal';
 import { VideoTutorialPlayer } from '../components/VideoTutorialPlayer';
@@ -266,12 +266,24 @@ export const CatalogPage: React.FC = () => {
                       type="button"
                       className="btn btn-violet"
                       style={{ width: '100%' }}
-                      onClick={() => {
+                      onClick={async () => {
+                        if (course.has_pdf) {
+                          try {
+                            await downloadProtectedFile(
+                              `/api/courses/${course.id}/pdf`,
+                              course.pdf_filename || 'support-cours.pdf'
+                            );
+                            showToast('Support PDF téléchargé.');
+                            return;
+                          } catch {
+                            // fall back to generated PDF
+                          }
+                        }
                         downloadCoursePdf(course, lessons);
                         showToast('Tutoriel PDF téléchargé.');
                       }}
                     >
-                      ↓ Télécharger le tutoriel PDF
+                      ↓ {course.has_pdf ? 'Télécharger le support PDF' : 'Télécharger le tutoriel PDF'}
                     </button>
 
                     {user?.role === 'student' && (

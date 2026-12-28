@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: fablearn-unipod-uasz
+  servlet:
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 15MB
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   datasource:

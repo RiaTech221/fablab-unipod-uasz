@@ -3,11 +3,14 @@ package com.unipod.fablearn.controller;
 import com.unipod.fablearn.entity.*;
 import com.unipod.fablearn.exception.ApiException;
 import com.unipod.fablearn.repository.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 
@@ -179,6 +182,69 @@ public class CourseController {
         return Map.of("ok", true);
     }
 
+    @PostMapping(value = "/courses/{id}/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public Map<String, Object> uploadCoursePdf(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @RequestParam("file") MultipartFile file
+    ) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        Course c = courseRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Cours introuvable."));
+        if (!Objects.equals(c.getTrainer().getId(), user.getId()) && !"admin".equals(user.getRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Action non autorisée.");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Fichier PDF vide.");
+        }
+        if (file.getSize() > 10L * 1024 * 1024) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le fichier PDF ne doit pas dépasser 10 Mo.");
+        }
+        try {
+            byte[] bytes = file.getBytes();
+            if (bytes.length < 5 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D' || bytes[3] != 'F') {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Le fichier fourni n'est pas un PDF valide.");
+            }
+            String rawName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "support-cours.pdf";
+            String safeName = rawName.replaceAll("[^a-zA-Z0-9._-]", "-");
+            if (!safeName.toLowerCase().endsWith(".pdf")) safeName += ".pdf";
+
+            c.setPdfFilename(safeName);
+            c.setPdfBase64(Base64.getEncoder().encodeToString(bytes));
+            courseRepo.save(c);
+            return Map.of("ok", true, "pdf_filename", safeName);
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Erreur lors de l'enregistrement du PDF.");
+        }
+    }
+
+    @GetMapping("/courses/{id}/pdf")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadCoursePdf(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+        Course c = courseRepo.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Cours introuvable."));
+        boolean allowed = Objects.equals(c.getTrainer().getId(), user.getId())
+                || "admin".equals(user.getRole())
+                || enrollmentRepo.findByUserIdAndCourseId(user.getId(), id).isPresent();
+        if (!allowed) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Veuillez vous inscrire pour télécharger le support PDF.");
+        }
+        if (c.getPdfBase64() == null || c.getPdfBase64().isBlank()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Aucun support PDF uploadé pour cette formation.");
+        }
+        byte[] bytes = Base64.getDecoder().decode(c.getPdfBase64());
+        String safeName = nonEmpty(c.getPdfFilename(), "support-cours.pdf").replaceAll("[^a-zA-Z0-9._-]", "-");
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeName + "\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(bytes);
+    }
+
     @PostMapping("/courses/{id}/enroll")
     @Transactional
     public ResponseEntity<Map<String, Object>> enroll(
@@ -288,6 +354,8 @@ public class CourseController {
         m.put("description", c.getDescription());
         m.put("cover_emoji", c.getCoverEmoji());
         m.put("duration", c.getDuration());
+        m.put("has_pdf", c.getPdfBase64() != null && !c.getPdfBase64().isBlank());
+        m.put("pdf_filename", c.getPdfFilename());
         m.put("lesson_count", lessonRepo.countByCourseId(c.getId()));
         m.put("student_count", enrollmentRepo.countByCourseId(c.getId()));
         m.put("created_at", c.getCreatedAt());
