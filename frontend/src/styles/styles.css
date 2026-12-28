@@ -5002,8 +5002,129 @@ body.in-fullscreen-view .auth-split-card {
   .fab-story-grid,
   .fab-info-two-col,
   .fab-team-grid,
-  .fab-forwho-grid {
+  .fab-forwho-grid,
+  .fab-pill-cards,
+  .fab-forwho-two {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
+  }
+}
+
+/* Cartes hover-reveal ultra-épurées (Le FabLab / Comment rejoindre / Équipe) */
+.fab-pill-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.fab-hover-card {
+  position: relative;
+  border: 1px solid #d7e6de;
+  border-radius: 16px;
+  padding: 24px 26px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.fab-hover-card:hover {
+  border-color: #138a55;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgba(6, 51, 32, 0.22);
+}
+
+.fab-hover-front {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fab-hover-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #138a55;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fab-hover-card:hover .fab-hover-hint {
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+.fab-hover-reveal {
+  margin: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #355043;
+  transition: max-height 0.3s ease, opacity 0.28s ease, margin-top 0.25s ease;
+}
+
+.fab-hover-card:hover .fab-hover-reveal {
+  max-height: 120px;
+  opacity: 1;
+  margin-top: 12px;
+}
+
+.fab-forwho-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.fab-forwho-sub {
+  margin: 0;
+  font-size: 14.5px;
+  color: #466356;
+  font-weight: 500;
+}
+
+.fab-forwho-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.fab-team-clean {
+  padding: 28px 20px;
+}
+
+.fab-team-tag {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #a7f3d0;
+  margin-bottom: 4px;
+}
+
+.fab-team-bio {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.28s ease, margin-top 0.25s ease;
+}
+
+.fab-team-clean:hover .fab-team-bio {
+  max-height: 90px;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+@media (hover: none) {
+  .fab-hover-reveal,
+  .fab-team-bio {
+    max-height: 120px;
+    opacity: 1;
+    margin-top: 10px;
+  }
+  .fab-hover-hint {
+    display: none;
   }
 }
