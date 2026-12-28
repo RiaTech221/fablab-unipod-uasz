@@ -1,0 +1,70 @@
+name: CI/CD — FabLab UNIPOD-UASZ
+
+on:
+  push:
+    branches: [main, develop, livraison]
+  pull_request:
+    branches: [main, develop, livraison]
+
+jobs:
+  backend-integration-tests:
+    name: Backend Spring Boot (Tests d'intégration & Package)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Run Integration Tests & Build JAR
+        run: |
+          chmod +x mvnw
+          ./mvnw clean verify -B
+
+  frontend-build-and-test:
+    name: Frontend React + TS (Typecheck, Vitest & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit & component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  docker-build-validation:
+    name: Docker Build Verification (Backend & Frontend)
+    runs-on: ubuntu-latest
+    needs: [backend-integration-tests, frontend-build-and-test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend Docker Image
+        run: docker build -t fablab-uasz-backend:ci ./backend
+
+      - name: Build Frontend Docker Image
+        run: docker build -t fablab-uasz-frontend:ci ./frontend
