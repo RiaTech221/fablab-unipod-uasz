@@ -1,32 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
+import { CategoryVisual } from '../components/Icons';
 import { useApp } from '../context/AppContext';
 import type { MachineBooking } from '../types';
 
 const MACHINE_SPECS = [
   {
     name: 'Découpeuse Laser CO2',
-    emoji: '🔦',
-    desc: 'FSL PS36 — Découpe et gravure de précision sur contreplaqué, MDF, PMMA, cuir et carton.',
-    specs: ['Surface : 900 × 600 mm', 'Formats : SVG, DXF', 'Matériaux : Bois 3-6mm, Acrylique'],
+    category: 'Découpe Laser',
+    desc: 'FSL PS36 · 900 × 600 mm · Bois, MDF, PMMA (SVG / DXF).',
   },
   {
     name: 'Imprimante 3D Filament',
-    emoji: '🖨️',
-    desc: 'Bambu Lab H2D — Impression 3D multi-matériaux haute vitesse pour prototypage mécanique et boîtiers.',
-    specs: ['Filament : PLA, PETG, TPU', 'Formats : STL, 3MF', 'Précision : 0.1 – 0.28 mm'],
+    category: 'Impression 3D',
+    desc: 'Bambu Lab H2D · PLA / PETG / TPU (STL / 3MF).',
   },
   {
     name: 'Fraiseuse CNC 3 Axes',
-    emoji: '⚙️',
-    desc: 'Usinage soustractif 2.5D/3D sur bois dur, contreplaqué épais, mousse et aluminium tendre.',
-    specs: ['Formats : DXF, G-Code (.nc)', 'Pinces ER11 / ER20', 'EPI auditifs & lunettes obligatoires'],
+    category: 'Fraiseuse CNC',
+    desc: 'Usinage 2.5D / 3D bois dur et aluminium (DXF / G-Code).',
   },
   {
     name: 'Station Électronique & IoT',
-    emoji: '⚡',
-    desc: 'Banc de soudure, oscilloscope, alimentation stabilisée, kits Arduino, ESP32 et capteurs.',
-    specs: ['Soudure CMS & traversant', 'Tests PCB KiCad', 'Accès libre après formation'],
+    category: 'Électronique',
+    desc: 'Soudure CMS, oscilloscope, kits Arduino & ESP32.',
   },
 ];
 
@@ -80,12 +77,12 @@ export const MachinesPage: React.FC = () => {
   const active = MACHINE_SPECS[tabIdx];
 
   return (
-    <section className="view">
+    <section className="view animate-view">
       <div className="hero-banner hero-compact">
-        <div className="container hero-content">
-          <div className="breadcrumb">Accueil &gt; Nos machines</div>
+        <div className="container hero-content fade-up">
+          <span className="hero-kicker">UniPod × UASZ</span>
           <h1>Nos machines</h1>
-          <p className="hero-desc">Découvrez les équipements du FabLab UNIPOD-UASZ et réservez votre créneau en ligne.</p>
+          <p className="hero-desc">Choisissez un équipement et réservez votre créneau.</p>
         </div>
         <div className="hero-slant" aria-hidden="true" />
       </div>
@@ -102,26 +99,22 @@ export const MachinesPage: React.FC = () => {
                 setMachineName(m.name);
               }}
             >
-              {m.emoji} {m.name}
+              {m.name}
             </button>
           ))}
         </div>
 
-        <div className="machine-showcase" style={{ marginTop: 18 }}>
-          <div className="panel">
-            <h3>{active.emoji} {active.name}</h3>
-            <p>{active.desc}</p>
-            <ul>
-              {active.specs.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
+        <div className="machine-feature-card fade-up" style={{ marginTop: 18 }}>
+          <CategoryVisual category={active.category} />
+          <div style={{ padding: 22 }}>
+            <h3 style={{ margin: '0 0 6px' }}>{active.name}</h3>
+            <p style={{ margin: 0, color: 'var(--muted)' }}>{active.desc}</p>
           </div>
         </div>
 
         <div className="booking-panel" style={{ marginTop: 24 }}>
           <div className="booking-form-col">
-            <h3>📅 Réserver un créneau</h3>
+            <h3>Réserver un créneau</h3>
             <form className="form-stack" onSubmit={handleBook}>
               <label>
                 Machine *
@@ -147,21 +140,21 @@ export const MachinesPage: React.FC = () => {
                 </label>
               </div>
               <label>
-                Projet / Matériau
+                Note projet
                 <input
                   type="text"
                   value={projectNote}
                   onChange={(e) => setProjectNote(e.target.value)}
-                  placeholder="Ex: Découpe contreplaqué 3mm"
+                  placeholder="Ex: Contreplaqué 3mm"
                 />
               </label>
-              <button type="submit" className="btn btn-violet">Confirmer la réservation</button>
+              <button type="submit" className="btn btn-violet">Confirmer</button>
             </form>
           </div>
           <div className="booking-list-col">
-            <h3>Créneaux déjà réservés</h3>
+            <h3>Créneaux réservés</h3>
             {slots.length === 0 ? (
-              <p style={{ color: 'var(--muted)' }}>Aucun créneau réservé pour le moment.</p>
+              <p style={{ color: 'var(--muted)' }}>Aucun créneau réservé.</p>
             ) : (
               slots.map((s, idx) => (
                 <div key={idx} className="panel" style={{ padding: 12, marginBottom: 8 }}>

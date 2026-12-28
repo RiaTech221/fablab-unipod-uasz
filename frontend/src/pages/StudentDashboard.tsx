@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
+import { DualBrandLogos } from '../components/Icons';
 import { useApp } from '../context/AppContext';
 
 export const StudentDashboard: React.FC = () => {
@@ -39,17 +40,13 @@ export const StudentDashboard: React.FC = () => {
       <div className="admin-shell">
         <aside className="admin-sidebar">
           <div className="admin-side-brand">
-            <img src="/logo.jpg" alt="Logo UNIPOD-UASZ" className="brand-logo-img" style={{ width: 42, height: 42 }} />
-            <div className="brand-stack">
-              <span className="bs-top">FABLAB</span>
-              <span className="bs-mid">UNIPOD-UASZ</span>
-            </div>
+            <DualBrandLogos dark compact />
           </div>
           <nav className="admin-side-nav">
-            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}><span>📊</span> Tableau de bord</button>
-            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}><span>🎓</span> Mes Formations</button>
-            <button type="button" className={`admin-side-btn ${tab === 'designs' ? 'active' : ''}`} onClick={() => setTab('designs')}><span>🛍️</span> Mes Designs</button>
-            <button type="button" className={`admin-side-btn ${tab === 'bookings' ? 'active' : ''}`} onClick={() => setTab('bookings')}><span>📅</span> Mes Réservations</button>
+            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>Tableau de bord</button>
+            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}>Mes Formations</button>
+            <button type="button" className={`admin-side-btn ${tab === 'designs' ? 'active' : ''}`} onClick={() => setTab('designs')}>Mes Designs</button>
+            <button type="button" className={`admin-side-btn ${tab === 'bookings' ? 'active' : ''}`} onClick={() => setTab('bookings')}>Mes Réservations</button>
           </nav>
           <div className="admin-side-foot">
             <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%' }} onClick={() => setView('catalog')}>← Voir la vitrine</button>

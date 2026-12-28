@@ -2685,3 +2685,431 @@ body.in-fullscreen-view .auth-split-card {
   background: #09402b !important;
   color: #ffffff !important;
 }
+
+
+/* =====================================================================
+   LOGOS OFFICIELS (UASZ + UNIPOD), DESIGN VISUEL & ANIMATIONS MODERNES
+   ===================================================================== */
+.dual-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-uasz-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #09402b;
+  box-shadow: 0 4px 12px rgba(6, 51, 32, 0.14);
+  transition: transform 0.25s ease;
+}
+
+.logo-unipod-img {
+  height: 34px;
+  width: auto;
+  border-radius: 7px;
+  padding: 4px 8px;
+  background: #050a08;
+  object-fit: contain;
+  box-shadow: 0 4px 12px rgba(6, 51, 32, 0.14);
+  transition: transform 0.25s ease;
+}
+
+.dual-logos:hover .logo-uasz-img,
+.dual-logos:hover .logo-unipod-img {
+  transform: scale(1.04);
+}
+
+.dual-logos-sep {
+  width: 1px;
+  height: 28px;
+  background: #c7dcd0;
+}
+
+.dual-logos-dark .logo-uasz-img {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.dual-logos-dark .dual-logos-sep {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.dual-logos-compact .logo-uasz-img {
+  width: 36px;
+  height: 36px;
+}
+
+.dual-logos-compact .logo-unipod-img {
+  height: 28px;
+  padding: 3px 6px;
+}
+
+.top-util-cta {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* Animations fluides */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatOrb {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(14px, -16px) scale(1.06);
+  }
+}
+
+.animate-view {
+  animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-1 { animation-delay: 0.06s; }
+.delay-2 { animation-delay: 0.12s; }
+.delay-3 { animation-delay: 0.18s; }
+.delay-4 { animation-delay: 0.24s; }
+
+/* Hero Moderne & Animé */
+.hero-modern {
+  position: relative;
+  overflow: hidden;
+  padding: 68px 0 108px !important;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(48px);
+  opacity: 0.28;
+  animation: floatOrb 9s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 320px;
+  height: 320px;
+  background: #7cc22e;
+  top: -80px;
+  right: 8%;
+}
+
+.hero-orb-2 {
+  width: 240px;
+  height: 240px;
+  background: #22c55e;
+  bottom: 10px;
+  left: -40px;
+  animation-delay: -4s;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bbf7d0;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.hero-pill-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hero-pill-ghost:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.hero-stats-card {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.hero-stat-item {
+  background: rgba(6, 51, 32, 0.45);
+  border-radius: 12px;
+  padding: 16px 14px;
+  text-align: center;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.hero-stat-item:hover {
+  transform: translateY(-3px);
+  background: rgba(6, 51, 32, 0.68);
+}
+
+.hero-stat-item strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  color: #bbf7d0;
+  line-height: 1.1;
+}
+
+.hero-stat-item span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Bandeau 4 étapes compact & animé */
+.journey-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 36px 24px 44px;
+}
+
+.journey-card {
+  background: #ffffff;
+  border: 1px solid #d7e6de;
+  border-radius: 14px;
+  padding: 18px 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.journey-card:hover {
+  transform: translateY(-5px);
+  border-color: #138a55;
+  box-shadow: 0 14px 28px -12px rgba(6, 51, 32, 0.18);
+}
+
+.journey-num {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #138a55;
+  background: #e6f5ec;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.journey-card strong {
+  display: block;
+  font-size: 16px;
+  color: #063320;
+  margin-bottom: 3px;
+}
+
+.journey-card small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Cartes de formations visuelles & animées */
+.visual-courses-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.visual-course-card {
+  background: #ffffff;
+  border: 1px solid #d7e6de;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.visual-course-card:hover {
+  transform: translateY(-6px);
+  border-color: #138a55;
+  box-shadow: 0 18px 36px -14px rgba(6, 51, 32, 0.2);
+}
+
+.course-visual {
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.course-visual svg {
+  width: 66px;
+  height: 66px;
+  transition: transform 0.35s ease;
+}
+
+.visual-course-card:hover .course-visual svg {
+  transform: scale(1.12) rotate(-3deg);
+}
+
+.cv-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+}
+
+.cv-3d { background: linear-gradient(135deg, #063320 0%, #0f6b3a 100%); }
+.cv-laser { background: linear-gradient(135deg, #09402b 0%, #168a53 100%); }
+.cv-cnc { background: linear-gradient(135deg, #0b4a33 0%, #15803d 100%); }
+.cv-elec { background: linear-gradient(135deg, #063320 0%, #117a65 100%); }
+.cv-cad { background: linear-gradient(135deg, #0d5c3b 0%, #3f8f29 100%); }
+
+.vcc-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+}
+
+.vcc-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.vcc-body h3 {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: #063320;
+  flex: 1;
+}
+
+.vcc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #ebf3ee;
+}
+
+.vcc-foot strong {
+  font-size: 16px;
+  color: #09402b;
+}
+
+/* Machine Feature Card */
+.machine-feature-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  background: #ffffff;
+  border: 1px solid #d7e6de;
+  border-radius: 16px;
+  overflow: hidden;
+  align-items: center;
+}
+
+.machine-feature-card .course-visual {
+  height: 100%;
+  min-height: 130px;
+}
+
+/* CTA inline banner */
+.cta-inline-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* Footer propre & épuré */
+.footer-clean-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.footer-tagline {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.footer-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-quick-links button {
+  background: #ffffff;
+  border: 1px solid #d7e6de;
+  color: #09402b;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.footer-quick-links button:hover {
+  background: #09402b;
+  color: #ffffff;
+  border-color: #09402b;
+}
+
+@media (max-width: 960px) {
+  .hero-grid,
+  .visual-courses-grid,
+  .journey-strip,
+  .footer-clean-grid,
+  .machine-feature-card {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,33 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
+import { CategoryVisual } from '../components/Icons';
 import { useApp } from '../context/AppContext';
 import type { Course, CourseDetailResponse } from '../types';
 
-const ACCESS_STEPS = [
-  {
-    step: 1,
-    title: 'Je me forme',
-    sub: 'avec les modules en ligne',
-    detail: 'Suivez les modules conçus par les formateurs du FabLab UNIPOD-UASZ avec un premier chapitre en accès libre.',
-  },
-  {
-    step: 2,
-    title: 'Je valide mon inscription',
-    sub: 'paiement mobile ou carte',
-    detail: 'Réglez votre formation via Wave, Orange Money ou carte bancaire pour débloquer l’intégralité du parcours.',
-  },
-  {
-    step: 3,
-    title: 'Je prépare mes fichiers',
-    sub: 'MakerCase, STL, DXF',
-    detail: 'Utilisez le générateur MakerCase et la bibliothèque de modèles calibrés pour les machines de l’atelier.',
-  },
-  {
-    step: 4,
-    title: 'Je fabrique au FabLab',
-    sub: 'réservation sur le campus',
-    detail: 'Réservez votre créneau machine en ligne et réalisez votre prototype au FabLab UNIPOD de l’UASZ.',
-  },
+const JOURNEY = [
+  { num: '01', title: 'Se former', sub: 'Modules vidéo & pratiques' },
+  { num: '02', title: 'S’inscrire', sub: 'Wave · Orange Money · Carte' },
+  { num: '03', title: 'Télécharger', sub: 'Plans STL, DXF & SVG' },
+  { num: '04', title: 'Fabriquer', sub: 'Accès machines UniPod' },
 ];
 
 export const CatalogPage: React.FC = () => {
@@ -35,7 +16,6 @@ export const CatalogPage: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Toutes');
-  const [activeStep, setActiveStep] = useState<number | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<CourseDetailResponse | null>(null);
   const [payMethod, setPayMethod] = useState('Wave');
   const [enrolling, setEnrolling] = useState(false);
@@ -70,7 +50,7 @@ export const CatalogPage: React.FC = () => {
   const handleEnroll = async (courseId: number) => {
     if (!user) {
       setView('auth');
-      showToast('Connectez-vous pour vous inscrire à cette formation.', 'err');
+      showToast('Connectez-vous pour vous inscrire.', 'err');
       return;
     }
     setEnrolling(true);
@@ -79,7 +59,7 @@ export const CatalogPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ paymentMethod: payMethod }),
       });
-      showToast('Inscription validée. Toutes les leçons sont désormais accessibles.');
+      showToast('Inscription validée.');
       await openCourse(courseId);
     } catch (e: any) {
       showToast(e.message, 'err');
@@ -89,61 +69,70 @@ export const CatalogPage: React.FC = () => {
   };
 
   return (
-    <section className="view">
-      <div className="hero-banner">
-        <div className="container hero-content">
-          <div className="breadcrumb">FabLab UNIPOD-UASZ · Formations</div>
-          <h1>Formations</h1>
-          <p className="hero-desc">
-            Développez vos compétences en fabrication numérique au FabLab de l&apos;Université Assane Seck de Ziguinchor :
-            impression 3D, découpe laser, usinage CNC et électronique embarquée.
-          </p>
-          <div className="hero-pills">
-            <a href="#accessSteps" className="hero-pill-btn">Comment accéder au FabLab ?</a>
-            <a href="#coursesSection" className="hero-pill-btn">Catalogue des formations</a>
-            <a href="#safetySection" className="hero-pill-btn">Règles de sécurité</a>
+    <section className="view animate-view">
+      <div className="hero-banner hero-modern">
+        <div className="hero-orb hero-orb-1" aria-hidden="true" />
+        <div className="hero-orb hero-orb-2" aria-hidden="true" />
+        <div className="container hero-grid">
+          <div className="hero-content fade-up">
+            <span className="hero-kicker">FabLab UniPod · UASZ</span>
+            <h1>Concevez. Apprenez. Fabriquez.</h1>
+            <p className="hero-desc">
+              Formations pratiques, modèles numériques et machines de prototypage sur le campus de Ziguinchor.
+            </p>
+            <div className="hero-pills">
+              <a href="#coursesSection" className="hero-pill-btn">Explorer les formations</a>
+              <button type="button" className="hero-pill-ghost" onClick={() => setView('machines')}>
+                Réserver une machine
+              </button>
+            </div>
+          </div>
+
+          <div className="hero-stats-card fade-up delay-1">
+            <div className="hero-stat-item">
+              <strong>{courses.length || 6}+</strong>
+              <span>Formations</span>
+            </div>
+            <div className="hero-stat-item">
+              <strong>4</strong>
+              <span>Pôles Machines</span>
+            </div>
+            <div className="hero-stat-item">
+              <strong>100%</strong>
+              <span>Pratique</span>
+            </div>
+            <div className="hero-stat-item">
+              <strong>24/7</strong>
+              <span>Accès en ligne</span>
+            </div>
           </div>
         </div>
         <div className="hero-slant" aria-hidden="true" />
       </div>
 
-      <div id="accessSteps" className="container steps-section">
-        <h2><span className="hl-amber">Comment accéder</span> au FabLab ?</h2>
-        <div className="steps-flow">
-          {ACCESS_STEPS.map((s) => (
-            <div
-              key={s.step}
-              className={`step-item step-interactive ${activeStep === s.step ? 'active' : ''}`}
-              onClick={() => setActiveStep(activeStep === s.step ? null : s.step)}
-            >
-              <div>
-                <strong>{s.title}</strong>
-                <span>{s.sub}</span>
-              </div>
-              <button type="button" className="step-arrow-btn" aria-label={`Étape ${s.step}`}>&rsaquo;</button>
-            </div>
-          ))}
-        </div>
-        {activeStep !== null && (
-          <div className="access-step-detail">
-            <strong>Étape {activeStep} — {ACCESS_STEPS[activeStep - 1].title} :</strong>{' '}
-            {ACCESS_STEPS[activeStep - 1].detail}
+      {/* 4 ETAPES ULTRA-COMPACTES */}
+      <div className="container journey-strip">
+        {JOURNEY.map((j, i) => (
+          <div key={j.num} className={`journey-card fade-up delay-${(i % 4) + 1}`}>
+            <span className="journey-num">{j.num}</span>
+            <strong>{j.title}</strong>
+            <small>{j.sub}</small>
           </div>
-        )}
+        ))}
       </div>
 
+      {/* CATALOGUE VISUEL */}
       <div id="coursesSection" className="cream-band">
         <div className="container">
           <div className="band-head">
             <div>
-              <h2><span className="hl-amber">1.</span> Je me forme</h2>
-              <p>Choisissez une machine ou une discipline et démarrez votre parcours en ligne.</p>
+              <h2>Formations</h2>
             </div>
             <div className="search-wrap">
               <input
                 type="search"
                 className="search-input"
-                placeholder="Rechercher une formation..."
+                placeholder="Rechercher..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -163,37 +152,32 @@ export const CatalogPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="fab-courses-grid-2rows">
-            {courses.map((c) => (
-              <article key={c.id} className="fab-course-card">
-                <div className="fab-card-emoji">{c.cover_emoji}</div>
-                <div className="fab-card-meta">
-                  <span className="badge">{c.category}</span>
-                  <span className="badge">{c.level}</span>
-                </div>
-                <h3>{c.title}</h3>
-                <p>{c.summary}</p>
-                <div className="fab-card-foot">
-                  <div>
-                    <strong>{formatFcfa(c.price)}</strong>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                      {c.duration} · {c.lesson_count ?? 0} leçons
-                    </div>
+          <div className="visual-courses-grid">
+            {courses.map((c, idx) => (
+              <article key={c.id} className={`visual-course-card fade-up delay-${(idx % 4) + 1}`}>
+                <CategoryVisual category={c.category} />
+                <div className="vcc-body">
+                  <div className="vcc-meta">
+                    <span>{c.level}</span>
+                    <span>{c.duration} · {c.lesson_count ?? 0} leçons</span>
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      title="Ajouter au panier"
-                      onClick={() =>
-                        addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category })
-                      }
-                    >
-                      Panier
-                    </button>
-                    <button type="button" className="btn btn-violet btn-sm" onClick={() => openCourse(c.id)}>
-                      Découvrir
-                    </button>
+                  <h3>{c.title}</h3>
+                  <div className="vcc-foot">
+                    <strong>{formatFcfa(c.price)}</strong>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() =>
+                          addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category })
+                        }
+                      >
+                        + Panier
+                      </button>
+                      <button type="button" className="btn btn-violet btn-sm" onClick={() => openCourse(c.id)}>
+                        Voir
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -201,16 +185,15 @@ export const CatalogPage: React.FC = () => {
           </div>
 
           {selectedDetail && (
-            <div className="inline-course-panel" style={{ marginTop: 28 }}>
+            <div className="inline-course-panel fade-up" style={{ marginTop: 28 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
                 <div>
                   <span className="badge">{selectedDetail.course.category}</span>{' '}
                   <span className="badge">{selectedDetail.course.level}</span>
-                  <h3 style={{ margin: '8px 0' }}>{selectedDetail.course.title}</h3>
+                  <h3 style={{ margin: '10px 0 6px' }}>{selectedDetail.course.title}</h3>
                   <p style={{ color: 'var(--muted)', margin: 0 }}>{selectedDetail.course.description}</p>
-                  <p style={{ fontSize: 13, marginTop: 6 }}>
-                    Formateur : <strong>{selectedDetail.course.trainer_name}</strong> · Tarif :{' '}
-                    <strong>{formatFcfa(selectedDetail.course.price)}</strong>
+                  <p style={{ fontSize: 13, marginTop: 8 }}>
+                    {selectedDetail.course.trainer_name} · <strong>{formatFcfa(selectedDetail.course.price)}</strong>
                   </p>
                 </div>
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelectedDetail(null)}>
@@ -218,7 +201,7 @@ export const CatalogPage: React.FC = () => {
                 </button>
               </div>
 
-              {!selectedDetail.hasAccess && (
+              {!selectedDetail.hasAccess ? (
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '16px 0', flexWrap: 'wrap' }}>
                   <select
                     value={payMethod}
@@ -235,14 +218,12 @@ export const CatalogPage: React.FC = () => {
                     disabled={enrolling}
                     onClick={() => handleEnroll(selectedDetail.course.id)}
                   >
-                    {enrolling ? 'Validation...' : `S'inscrire (${formatFcfa(selectedDetail.course.price)})`}
+                    {enrolling ? 'Validation...' : `S'inscrire · ${formatFcfa(selectedDetail.course.price)}`}
                   </button>
                 </div>
-              )}
-
-              {selectedDetail.hasAccess && (
-                <div style={{ padding: '10px 14px', background: '#e6f5ec', color: '#073824', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
-                  Accès complet actif — vous pouvez consulter toutes les leçons.
+              ) : (
+                <div style={{ padding: '10px 14px', background: '#e6f5ec', color: '#063320', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
+                  Accès complet actif
                 </div>
               )}
 
@@ -252,15 +233,13 @@ export const CatalogPage: React.FC = () => {
                     <div className="lesson-head">
                       <strong>
                         {l.position}. {l.title}{' '}
-                        {l.is_free_preview && <span className="badge">Aperçu libre</span>}{' '}
-                        {l.locked && <span className="badge">Réservée aux inscrits</span>}
+                        {l.is_free_preview && <span className="badge">Aperçu libre</span>}
+                        {l.locked && <span className="badge">Verrouillé</span>}
                       </strong>
                     </div>
                     <div className="lesson-collapse">
                       <div className="lesson-body">
-                        {l.locked
-                          ? 'Inscrivez-vous à cette formation pour accéder au contenu complet de ce chapitre.'
-                          : l.content}
+                        {l.locked ? 'Inscrivez-vous pour accéder à ce chapitre.' : l.content}
                       </div>
                     </div>
                   </div>
@@ -271,37 +250,16 @@ export const CatalogPage: React.FC = () => {
         </div>
       </div>
 
+      {/* CTA PRATIQUE COMPACT */}
       <div className="lilac-band">
-        <div className="container" style={{ textAlign: 'center' }}>
-          <h2><span className="hl-amber">2.</span> Je passe à la pratique</h2>
-          <p style={{ maxWidth: 640, margin: '10px auto 22px', color: 'var(--text)' }}>
-            Une fois votre formation suivie, réservez directement votre créneau sur les machines du FabLab UNIPOD-UASZ.
-          </p>
+        <div className="container cta-inline-banner">
+          <div>
+            <h2 style={{ margin: '0 0 6px' }}>Prêt à passer sur machine ?</h2>
+            <p style={{ margin: 0, color: 'var(--muted)' }}>Réservez votre créneau au FabLab UniPod-UASZ.</p>
+          </div>
           <button type="button" className="btn btn-violet" onClick={() => setView('machines')}>
-            Réserver un créneau machine
+            Réserver un créneau →
           </button>
-        </div>
-      </div>
-
-      <div id="safetySection" className="container safety-section">
-        <h2><span className="hl-amber">Règles d&apos;usage</span> et sécurité</h2>
-        <div className="safety-grid">
-          <div className="safety-card">
-            <h4>Validation encadrant</h4>
-            <p>Au moindre doute sur un réglage machine, sollicitez le FabManager ou l&apos;encadrant avant de lancer un travail.</p>
-          </div>
-          <div className="safety-card">
-            <h4>Équipements de protection</h4>
-            <p>Le port des EPI (lunettes, protections auditives, aspiration) est obligatoire dans chaque zone technique.</p>
-          </div>
-          <div className="safety-card">
-            <h4>Préparation des fichiers</h4>
-            <p>Vérifiez vos fichiers (SVG, DXF, STL, G-Code) avant votre séance pour optimiser votre temps sur machine.</p>
-          </div>
-          <div className="safety-card">
-            <h4>Propreté du poste</h4>
-            <p>Laissez l&apos;espace de travail propre, rangé et prêt pour les utilisateurs suivants après chaque session.</p>
-          </div>
         </div>
       </div>
     </section>

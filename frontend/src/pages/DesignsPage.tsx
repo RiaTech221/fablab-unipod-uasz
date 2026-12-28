@@ -39,7 +39,7 @@ export const DesignsPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ paymentMethod: 'Wave' }),
       });
-      showToast(`Fichier « ${d.title} » débloqué !`);
+      showToast(`Fichier « ${d.title} » débloqué.`);
       await loadDesigns();
     } catch (e: any) {
       showToast(e.message, 'err');
@@ -55,12 +55,12 @@ export const DesignsPage: React.FC = () => {
   };
 
   return (
-    <section className="view">
+    <section className="view animate-view">
       <div className="hero-banner hero-compact">
-        <div className="container hero-content">
-          <div className="breadcrumb">Accueil &gt; Projets &amp; Designs</div>
-          <h1>Projets &amp; Boutique Designs</h1>
-          <p className="hero-desc">Modèles prêts à découper ou imprimer (MakerCase, SVG, DXF, STL) à moindre coût.</p>
+        <div className="container hero-content fade-up">
+          <span className="hero-kicker">UniPod × UASZ</span>
+          <h1>Designs &amp; Modèles</h1>
+          <p className="hero-desc">Fichiers SVG, DXF, STL prêts à fabriquer + générateur MakerCase.</p>
         </div>
         <div className="hero-slant" aria-hidden="true" />
       </div>
@@ -81,10 +81,10 @@ export const DesignsPage: React.FC = () => {
               </button>
             ))}
           </div>
-          <div className="etsy-search-pill" style={{ maxWidth: 360 }}>
+          <div className="etsy-search-pill" style={{ maxWidth: 320 }}>
             <input
               type="search"
-              placeholder="MakerCase, STL, lampe..."
+              placeholder="Rechercher un modèle..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -92,11 +92,11 @@ export const DesignsPage: React.FC = () => {
         </div>
 
         <div className="etsy-grid" style={{ marginTop: 18 }}>
-          {designs.map((d) => (
-            <article key={d.id} className="etsy-card">
+          {designs.map((d, idx) => (
+            <article key={d.id} className={`etsy-card fade-up delay-${(idx % 4) + 1}`}>
               <div
                 className="etsy-thumb"
-                dangerouslySetInnerHTML={{ __html: d.svg_preview || '<div style="padding:24px">📐</div>' }}
+                dangerouslySetInnerHTML={{ __html: d.svg_preview || '' }}
               />
               <div className="etsy-body">
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
@@ -104,15 +104,14 @@ export const DesignsPage: React.FC = () => {
                   <span className="badge">{d.file_format}</span>
                 </div>
                 <h4 style={{ margin: '4px 0' }}>{d.title}</h4>
-                <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 8px' }}>{d.summary}</p>
-                <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 12 }}>
                   {d.material} · {d.dimensions}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong>{formatFcfa(d.price)}</strong>
                   {d.unlocked ? (
                     <button type="button" className="btn btn-violet btn-sm" onClick={() => handleDownload(d)}>
-                      ⬇ Télécharger
+                      Télécharger
                     </button>
                   ) : (
                     <div style={{ display: 'flex', gap: 6 }}>
@@ -123,7 +122,7 @@ export const DesignsPage: React.FC = () => {
                           addToCart({ kind: 'design', id: d.id, title: d.title, price: d.price, meta: d.machine_type })
                         }
                       >
-                        🛒
+                        + Panier
                       </button>
                       <button type="button" className="btn btn-violet btn-sm" onClick={() => handleBuy(d)}>
                         Acheter

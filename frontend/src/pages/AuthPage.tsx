@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { apiRequest } from '../api/client';
+import { DualBrandLogos } from '../components/Icons';
 import { useApp } from '../context/AppContext';
 import type { User } from '../types';
 
@@ -46,29 +47,19 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <section className="view">
+    <section className="view animate-view">
       <div className="auth-page-wrap">
-        <div className="auth-split-card">
+        <div className="auth-split-card fade-up">
           <div className="auth-visual-side">
             <button type="button" className="auth-back-btn" onClick={() => setView('catalog')}>
-              ← Retour à l&apos;accueil
+              ← Accueil
             </button>
             <div className="auth-visual-content">
-              <img
-                src="/logo.jpg"
-                alt="Logo UNIPOD-UASZ"
-                className="brand-logo-img"
-                style={{ width: 64, height: 64, marginBottom: 18, border: '2px solid rgba(255,255,255,0.35)' }}
-              />
-              <h2>FabLab UNIPOD-UASZ</h2>
-              <p>
-                Plateforme numérique de formation, de conception et de prototypage de l&apos;Université Assane Seck de Ziguinchor.
-              </p>
-              <ul className="auth-perks">
-                <li><span>✓</span> Parcours de formation certifiants</li>
-                <li><span>✓</span> Modèles numériques prêts à fabriquer</li>
-                <li><span>✓</span> Réservation des équipements du FabLab</li>
-              </ul>
+              <div style={{ marginBottom: 22 }}>
+                <DualBrandLogos dark />
+              </div>
+              <h2>Espace UniPod × UASZ</h2>
+              <p>Formations, modèles numériques et réservation de machines en un seul accès.</p>
             </div>
             <div className="auth-visual-foot">
               Université Assane Seck de Ziguinchor · L&apos;Excellence, ma référence
@@ -87,12 +78,9 @@ export const AuthPage: React.FC = () => {
 
             {tab === 'login' ? (
               <form className="form-stack" onSubmit={handleLogin}>
-                <h3 style={{ margin: '0 0 4px' }}>Accès membre</h3>
-                <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--muted)' }}>
-                  Connectez-vous avec vos identifiants pour accéder à votre espace personnel.
-                </p>
+                <h3 style={{ margin: '0 0 12px' }}>Connexion</h3>
                 <label>
-                  Adresse email
+                  Email
                   <input
                     type="email"
                     required
@@ -119,21 +107,18 @@ export const AuthPage: React.FC = () => {
               </form>
             ) : (
               <form className="form-stack" onSubmit={handleRegister}>
-                <h3 style={{ margin: '0 0 4px' }}>Créer un compte</h3>
-                <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--muted)' }}>
-                  Rejoignez la communauté du FabLab UNIPOD-UASZ.
-                </p>
+                <h3 style={{ margin: '0 0 12px' }}>Créer un compte</h3>
                 <label>
                   Nom complet *
-                  <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aminata Diallo" />
+                  <input type="text" required value={name} onChange={(e) => setName(e.target.value)} />
                 </label>
                 <label>
-                  Adresse email *
+                  Email *
                   <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom.nom@univ-zig.sn" />
                 </label>
                 <label>
                   Mot de passe *
-                  <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 caractères minimum" />
+                  <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="6 caractères min." />
                 </label>
                 <label>
                   Profil *
@@ -143,8 +128,8 @@ export const AuthPage: React.FC = () => {
                   </select>
                 </label>
                 <label>
-                  Filière ou spécialité
-                  <input type="text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Ex: Génie Informatique, Physique, Électronique..." />
+                  Spécialité
+                  <input type="text" value={bio} onChange={(e) => setBio(e.target.value)} />
                 </label>
                 <button type="submit" className="btn btn-violet" style={{ padding: 12, marginTop: 6 }} disabled={loading}>
                   {loading ? 'Création...' : 'Créer mon compte'}

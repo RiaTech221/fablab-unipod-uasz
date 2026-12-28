@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
+import { DualBrandLogos } from '../components/Icons';
 import { useApp } from '../context/AppContext';
 
 export const AdminDashboard: React.FC = () => {
@@ -50,18 +51,14 @@ export const AdminDashboard: React.FC = () => {
       <div className="admin-shell">
         <aside className="admin-sidebar">
           <div className="admin-side-brand">
-            <img src="/logo.jpg" alt="Logo UNIPOD-UASZ" className="brand-logo-img" style={{ width: 42, height: 42 }} />
-            <div className="brand-stack">
-              <span className="bs-top">FABLAB</span>
-              <span className="bs-mid">UNIPOD-UASZ</span>
-            </div>
+            <DualBrandLogos dark compact />
           </div>
           <nav className="admin-side-nav">
-            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}><span>📊</span> Vue d&apos;ensemble</button>
-            <button type="button" className={`admin-side-btn ${tab === 'parc' ? 'active' : ''}`} onClick={() => setTab('parc')}><span>🏭</span> Parc &amp; Maintenance</button>
-            <button type="button" className={`admin-side-btn ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}><span>👥</span> Utilisateurs</button>
-            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}><span>🎓</span> Formations</button>
-            <button type="button" className={`admin-side-btn ${tab === 'transactions' ? 'active' : ''}`} onClick={() => setTab('transactions')}><span>💰</span> Transactions</button>
+            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>Vue d&apos;ensemble</button>
+            <button type="button" className={`admin-side-btn ${tab === 'parc' ? 'active' : ''}`} onClick={() => setTab('parc')}>Parc &amp; Maintenance</button>
+            <button type="button" className={`admin-side-btn ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>Utilisateurs</button>
+            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}>Formations</button>
+            <button type="button" className={`admin-side-btn ${tab === 'transactions' ? 'active' : ''}`} onClick={() => setTab('transactions')}>Transactions</button>
           </nav>
           <div className="admin-side-foot">
             <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%' }} onClick={() => setView('catalog')}>← Voir la vitrine</button>

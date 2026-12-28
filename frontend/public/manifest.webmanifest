@@ -1,19 +1,19 @@
 {
-  "name": "FabLab UNIPOD-UASZ",
-  "short_name": "FabLab UASZ",
-  "description": "Plateforme e-learning, boutique de designs et réservation de machines — Université Assane Seck de Ziguinchor",
+  "name": "FabLab UniPod — UASZ",
+  "short_name": "UniPod UASZ",
+  "description": "Plateforme de formation et de prototypage du FabLab UniPod — Université Assane Seck de Ziguinchor",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0f6b3a",
+  "theme_color": "#09402b",
   "icons": [
     {
-      "src": "/logo.jpg",
+      "src": "/logo-uasz.jpg",
       "sizes": "192x192",
       "type": "image/jpeg"
     },
     {
-      "src": "/logo.jpg",
+      "src": "/logo-uasz.jpg",
       "sizes": "512x512",
       "type": "image/jpeg"
     }

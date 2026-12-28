@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { useApp } from '../context/AppContext';
 import type { AppView } from '../types';
+import { DualBrandLogos } from './Icons';
 
 export const TopUtility: React.FC = () => {
   const { user, setView, cart, setCartOpen, logout } = useApp();
@@ -9,10 +10,10 @@ export const TopUtility: React.FC = () => {
   return (
     <div className="top-utility">
       <div className="container top-utility-inner">
-        <span className="top-util-text">Université Assane Seck de Ziguinchor · L&apos;Excellence, ma référence</span>
+        <span className="top-util-text">Université Assane Seck de Ziguinchor · UniPod</span>
         <div className="top-util-right">
           <button type="button" className="top-util-link" onClick={() => setCartOpen(true)}>
-            Panier (<span>{cart.length}</span>)
+            Panier ({cart.length})
           </button>
           {user ? (
             <>
@@ -30,7 +31,7 @@ export const TopUtility: React.FC = () => {
               </button>
             </>
           ) : (
-            <button type="button" className="top-util-link" onClick={() => setView('auth')}>
+            <button type="button" className="top-util-link top-util-cta" onClick={() => setView('auth')}>
               Connexion
             </button>
           )}
@@ -44,11 +45,11 @@ export const Navbar: React.FC = () => {
   const { user, view, setView } = useApp();
 
   const items: { id: AppView; label: string }[] = [
-    { id: 'about', label: 'Le FabLab' },
     { id: 'catalog', label: 'Formations' },
-    { id: 'designs', label: 'Projets & Designs' },
-    { id: 'machines', label: 'Nos machines' },
+    { id: 'designs', label: 'Designs' },
+    { id: 'machines', label: 'Machines' },
     { id: 'forum', label: 'Forum' },
+    { id: 'about', label: 'Le FabLab' },
     { id: 'contact', label: 'Contact' },
   ];
 
@@ -56,12 +57,7 @@ export const Navbar: React.FC = () => {
     <header className="navbar">
       <div className="container nav-inner">
         <div className="brand" onClick={() => setView('catalog')}>
-          <img src="/logo.jpg" alt="Logo UNIPOD-UASZ" className="brand-logo-img" />
-          <div className="brand-stack">
-            <span className="bs-top">FABLAB</span>
-            <span className="bs-mid">UNIPOD-UASZ</span>
-            <span className="bs-sub">Université Assane Seck</span>
-          </div>
+          <DualBrandLogos />
         </div>
 
         <nav className="nav-links">
@@ -90,7 +86,7 @@ export const Navbar: React.FC = () => {
               className={`nav-btn ${view === 'trainer' ? 'active' : ''}`}
               onClick={() => setView('trainer')}
             >
-              Espace Formateur
+              Formateur
             </button>
           )}
           {user?.role === 'admin' && (
@@ -99,7 +95,7 @@ export const Navbar: React.FC = () => {
               className={`nav-btn ${view === 'admin' ? 'active' : ''}`}
               onClick={() => setView('admin')}
             >
-              Administration
+              Admin
             </button>
           )}
         </nav>
@@ -113,47 +109,31 @@ export const Footer: React.FC = () => {
   return (
     <footer className="fab-footer">
       <div className="fab-footer-top">
-        <div className="container">
-          <h2 className="fab-footer-brand">FabLab UNIPOD-UASZ</h2>
-          <div className="fab-footer-cols">
-            <div>
-              <h4>Adresse</h4>
-              <p>
-                Université Assane Seck de Ziguinchor
-                <br />
-                BP 523, Ziguinchor · Sénégal
-              </p>
-            </div>
-            <div>
-              <h4>Horaires d&apos;ouverture</h4>
-              <p>
-                Lundi – Jeudi : 8h30 à 18h30
-                <br />
-                Vendredi : 8h30 – 13h / 15h – 18h
-                <br />
-                Samedi : 9h à 14h (Ateliers)
-              </p>
-            </div>
-            <div>
-              <h4>Contact</h4>
-              <p>Une question sur nos formations, nos machines ou un projet ?</p>
-              <button type="button" className="btn btn-violet btn-sm" onClick={() => setView('contact')}>
-                Nous contacter
-              </button>
-            </div>
-            <div>
-              <h4>Aide &amp; FAQ</h4>
-              <p>Consultez les réponses aux questions les plus fréquentes.</p>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setView('contact')}>
-                Consulter la FAQ
-              </button>
+        <div className="container footer-clean-grid">
+          <div>
+            <DualBrandLogos />
+            <p className="footer-tagline">
+              L&apos;Excellence, ma référence · BP 523, Ziguinchor, Sénégal.
+            </p>
+          </div>
+          <div>
+            <h4>Horaires</h4>
+            <p>Lun – Jeu : 8h30 – 18h30<br />Ven : 8h30 – 18h · Sam : 9h – 14h</p>
+          </div>
+          <div>
+            <h4>Accès rapide</h4>
+            <div className="footer-quick-links">
+              <button type="button" onClick={() => setView('catalog')}>Formations</button>
+              <button type="button" onClick={() => setView('designs')}>Designs</button>
+              <button type="button" onClick={() => setView('machines')}>Machines</button>
+              <button type="button" onClick={() => setView('contact')}>Contact</button>
             </div>
           </div>
         </div>
       </div>
       <div className="container fab-footer-bottom">
-        <span>© 2026 FabLab UNIPOD-UASZ — Université Assane Seck de Ziguinchor</span>
-        <span>L&apos;Excellence, ma référence</span>
+        <span>© 2026 UniPod × Université Assane Seck de Ziguinchor</span>
+        <span>FabLab &amp; Prototypage Numérique</span>
       </div>
     </footer>
   );
@@ -191,7 +171,7 @@ export const CartDrawer: React.FC = () => {
       }
       clearCart();
       setCartOpen(false);
-      showToast('Commande validée. Vos accès sont désormais actifs.');
+      showToast('Commande validée. Vos accès sont actifs.');
       setView('my-courses');
     } catch (e: any) {
       showToast(e.message || 'Erreur lors du paiement', 'err');

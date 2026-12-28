@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../App';
 
-describe('FabLab UNIPOD-UASZ Frontend', () => {
-  it('renders the main UNIPOD-UASZ navigation and formations heading', async () => {
+describe('FabLab UniPod × UASZ Frontend', () => {
+  it('renders the real UASZ & UniPod brand logos and main hero heading', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -13,7 +13,8 @@ describe('FabLab UNIPOD-UASZ Frontend', () => {
     );
 
     render(<App />);
-    expect(screen.getAllByText(/UNIPOD-UASZ/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { name: /Formations/i })).toBeInTheDocument();
+    expect(screen.getAllByAltText(/Université Assane Seck de Ziguinchor/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByAltText(/UniPod/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: /Concevez\. Apprenez\. Fabriquez\./i })).toBeInTheDocument();
   });
 });
