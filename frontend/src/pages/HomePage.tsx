@@ -84,14 +84,18 @@ export const HomePage: React.FC = () => {
             <button
               key={p.title}
               type="button"
-              className={`pillar-card fade-up delay-${(i % 4) + 1}`}
+              className={`pillar-card shein-pillar fade-up delay-${(i % 4) + 1}`}
               onClick={() => setView(p.view)}
             >
-              <CategoryVisual category={p.category} />
+              <div className="shein-media">
+                <CategoryVisual category={p.category} />
+                <div className="shein-overlay">
+                  <span>{p.subtitle}</span>
+                  <em>Découvrir →</em>
+                </div>
+              </div>
               <div className="pillar-body">
                 <strong>{p.title}</strong>
-                <span>{p.subtitle}</span>
-                <em className="pillar-arrow">Découvrir →</em>
               </div>
             </button>
           ))}
@@ -114,21 +118,21 @@ export const HomePage: React.FC = () => {
               {featured.map((c, idx) => (
                 <article
                   key={c.id}
-                  className={`visual-course-card fade-up delay-${(idx % 3) + 1}`}
+                  className={`visual-course-card shein-card fade-up delay-${(idx % 3) + 1}`}
                   style={{ cursor: 'pointer' }}
                   onClick={() => setView('catalog')}
                 >
-                  <CategoryVisual category={c.category} />
-                  <div className="vcc-body">
-                    <div className="vcc-meta">
-                      <span>{c.level}</span>
-                      <span>{c.duration}</span>
+                  <div className="shein-media">
+                    <CategoryVisual category={c.category} />
+                    <div className="shein-overlay">
+                      <span className="shein-meta-line">{c.level} · {c.duration}</span>
+                      <p className="shein-summary">{c.summary}</p>
+                      <span className="shein-cta-pill">Découvrir la formation →</span>
                     </div>
+                  </div>
+                  <div className="vcc-body vcc-minimal">
                     <h3>{c.title}</h3>
-                    <div className="vcc-foot">
-                      <strong>{formatFcfa(c.price)}</strong>
-                      <span className="pillar-arrow">Voir →</span>
-                    </div>
+                    <strong className="vcc-price">{formatFcfa(c.price)}</strong>
                   </div>
                 </article>
               ))}

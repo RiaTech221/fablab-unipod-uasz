@@ -154,31 +154,31 @@ export const CatalogPage: React.FC = () => {
 
           <div className="visual-courses-grid">
             {courses.map((c, idx) => (
-              <article key={c.id} className={`visual-course-card fade-up delay-${(idx % 4) + 1}`}>
-                <CategoryVisual category={c.category} />
-                <div className="vcc-body">
-                  <div className="vcc-meta">
-                    <span>{c.level}</span>
-                    <span>{c.duration} · {c.lesson_count ?? 0} leçons</span>
-                  </div>
-                  <h3>{c.title}</h3>
-                  <div className="vcc-foot">
-                    <strong>{formatFcfa(c.price)}</strong>
-                    <div style={{ display: 'flex', gap: 6 }}>
+              <article key={c.id} className={`visual-course-card shein-card fade-up delay-${(idx % 4) + 1}`}>
+                <div className="shein-media">
+                  <CategoryVisual category={c.category} />
+                  <div className="shein-overlay">
+                    <span className="shein-meta-line">{c.level} · {c.duration} · {c.lesson_count ?? 0} leçons</span>
+                    <p className="shein-summary">{c.summary}</p>
+                    <div className="shein-actions">
                       <button
                         type="button"
-                        className="btn btn-outline btn-sm"
+                        className="shein-btn-ghost"
                         onClick={() =>
                           addToCart({ kind: 'course', id: c.id, title: c.title, price: c.price, meta: c.category })
                         }
                       >
                         + Panier
                       </button>
-                      <button type="button" className="btn btn-violet btn-sm" onClick={() => openCourse(c.id)}>
-                        Voir
+                      <button type="button" className="shein-btn-primary" onClick={() => openCourse(c.id)}>
+                        Voir le cours
                       </button>
                     </div>
                   </div>
+                </div>
+                <div className="vcc-body vcc-minimal">
+                  <h3>{c.title}</h3>
+                  <strong className="vcc-price">{formatFcfa(c.price)}</strong>
                 </div>
               </article>
             ))}

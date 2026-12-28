@@ -93,43 +93,42 @@ export const DesignsPage: React.FC = () => {
 
         <div className="etsy-grid" style={{ marginTop: 18 }}>
           {designs.map((d, idx) => (
-            <article key={d.id} className={`etsy-card fade-up delay-${(idx % 4) + 1}`}>
-              <div
-                className="etsy-thumb"
-                dangerouslySetInnerHTML={{ __html: d.svg_preview || '' }}
-              />
-              <div className="etsy-body">
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span className="badge">{d.machine_type}</span>
-                  <span className="badge">{d.file_format}</span>
-                </div>
-                <h4 style={{ margin: '4px 0' }}>{d.title}</h4>
-                <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 12 }}>
-                  {d.material} · {d.dimensions}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <strong>{formatFcfa(d.price)}</strong>
-                  {d.unlocked ? (
-                    <button type="button" className="btn btn-violet btn-sm" onClick={() => handleDownload(d)}>
-                      Télécharger
-                    </button>
-                  ) : (
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() =>
-                          addToCart({ kind: 'design', id: d.id, title: d.title, price: d.price, meta: d.machine_type })
-                        }
-                      >
-                        + Panier
+            <article key={d.id} className={`etsy-card shein-card fade-up delay-${(idx % 4) + 1}`}>
+              <div className="shein-media">
+                <div
+                  className="etsy-thumb"
+                  dangerouslySetInnerHTML={{ __html: d.svg_preview || '' }}
+                />
+                <div className="shein-overlay shein-overlay-dark">
+                  <span className="shein-meta-line">{d.machine_type} · {d.file_format}</span>
+                  <p className="shein-summary">{d.material} · {d.dimensions}</p>
+                  <div className="shein-actions">
+                    {d.unlocked ? (
+                      <button type="button" className="shein-btn-primary" onClick={() => handleDownload(d)}>
+                        Télécharger
                       </button>
-                      <button type="button" className="btn btn-violet btn-sm" onClick={() => handleBuy(d)}>
-                        Acheter
-                      </button>
-                    </div>
-                  )}
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="shein-btn-ghost"
+                          onClick={() =>
+                            addToCart({ kind: 'design', id: d.id, title: d.title, price: d.price, meta: d.machine_type })
+                          }
+                        >
+                          + Panier
+                        </button>
+                        <button type="button" className="shein-btn-primary" onClick={() => handleBuy(d)}>
+                          Acheter
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
+              </div>
+              <div className="etsy-body vcc-minimal">
+                <h4 style={{ margin: 0 }}>{d.title}</h4>
+                <strong className="vcc-price">{formatFcfa(d.price)}</strong>
               </div>
             </article>
           ))}
