@@ -8,18 +8,18 @@ export const Navbar: React.FC = () => {
   const { user, view, setView, cart, setCartOpen } = useApp();
 
   const items: { id: AppView; label: string }[] = [
+    { id: 'home', label: 'Accueil' },
     { id: 'catalog', label: 'Formations' },
     { id: 'designs', label: 'Designs' },
     { id: 'machines', label: 'Machines' },
     { id: 'forum', label: 'Forum' },
-    { id: 'about', label: 'Le FabLab' },
     { id: 'contact', label: 'Contact' },
   ];
 
   return (
     <header className="navbar">
       <div className="container nav-inner">
-        <div className="brand" onClick={() => setView('catalog')}>
+        <div className="brand" onClick={() => setView('home')}>
           <DualBrandLogos />
         </div>
 

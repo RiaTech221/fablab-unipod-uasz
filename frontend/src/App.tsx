@@ -8,6 +8,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { ContactPage } from './pages/ContactPage';
 import { DesignsPage } from './pages/DesignsPage';
 import { ForumPage } from './pages/ForumPage';
+import { HomePage } from './pages/HomePage';
 import { MachinesPage } from './pages/MachinesPage';
 import { StudentDashboard } from './pages/StudentDashboard';
 import { TrainerDashboard } from './pages/TrainerDashboard';
@@ -20,6 +21,7 @@ const AppShell: React.FC = () => {
     <>
       {!isFullscreenWorkspace && <Navbar />}
 
+      {view === 'home' && <HomePage />}
       {view === 'catalog' && <CatalogPage />}
       {view === 'about' && <AboutPage />}
       {view === 'designs' && <DesignsPage />}

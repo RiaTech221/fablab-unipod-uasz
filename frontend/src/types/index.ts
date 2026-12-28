@@ -122,6 +122,7 @@ export interface CartItem {
 }
 
 export type AppView =
+  | 'home'
   | 'catalog'
   | 'about'
   | 'designs'

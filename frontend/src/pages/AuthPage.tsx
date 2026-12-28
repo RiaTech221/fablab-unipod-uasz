@@ -54,7 +54,7 @@ export const AuthPage: React.FC = () => {
             <div className="hero-orb hero-orb-1" aria-hidden="true" />
             <div className="hero-orb hero-orb-2" aria-hidden="true" />
 
-            <button type="button" className="auth-back-btn" onClick={() => setView('catalog')}>
+            <button type="button" className="auth-back-btn" onClick={() => setView('home')}>
               ← Retour à l&apos;accueil
             </button>
 

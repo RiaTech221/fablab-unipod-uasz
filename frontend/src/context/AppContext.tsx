@@ -29,7 +29,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [view, setView] = useState<AppView>('catalog');
+  const [view, setView] = useState<AppView>('home');
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('fablearn_cart') || '[]');
@@ -82,7 +82,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setToken(null);
     setUser(null);
-    setView('catalog');
+    setView('home');
     showToast('Déconnexion effectuée.');
   };
 
