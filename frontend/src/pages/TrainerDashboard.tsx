@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { DualBrandLogos } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { ProfileView } from '../components/ProfileView';
 import { useApp } from '../context/AppContext';
 
 export const TrainerDashboard: React.FC = () => {
   const { user, setView, logout, showToast } = useApp();
-  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'services' | 'sales'>(
+  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'services' | 'sales' | 'profile'>(
     () => (localStorage.getItem('fablearn_trainer_tab') as any) || 'overview'
   );
-  const setTab = (next: 'overview' | 'courses' | 'designs' | 'services' | 'sales') => {
+  const setTab = (next: 'overview' | 'courses' | 'designs' | 'services' | 'sales' | 'profile') => {
     setTabState(next);
     localStorage.setItem('fablearn_trainer_tab', next);
   };
@@ -100,11 +101,13 @@ export const TrainerDashboard: React.FC = () => {
 
         <div className="admin-main">
           <div className="admin-topbar">
-            <h2 style={{ margin: 0, fontSize: 22 }}>Espace Formateur &amp; Prestataire</h2>
-            <ProfileMenu />
+            <h2 style={{ margin: 0, fontSize: 22 }}>{tab === 'profile' ? 'Mon profil' : 'Espace Formateur & Prestataire'}</h2>
+            <ProfileMenu onOpenProfile={() => setTab('profile')} />
           </div>
 
-          {dash && (
+          {tab === 'profile' && <ProfileView />}
+
+          {tab !== 'profile' && dash && (
             <>
               <div className="kpi-row">
                 <div className="kpi-card"><span>Revenus totaux</span><strong>{formatFcfa(dash.totals.total_revenue)}</strong></div>

@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { DualBrandLogos } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { ProfileView } from '../components/ProfileView';
 import { useApp } from '../context/AppContext';
 
-type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'finance';
+type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'finance' | 'profile';
 type ParcSubTab = 'machines' | 'plans' | 'logs' | 'anomalies' | 'reports';
 
 export const AdminDashboard: React.FC = () => {
@@ -284,6 +285,7 @@ export const AdminDashboard: React.FC = () => {
     catalog: 'Catalogue Formations & Designs',
     operations: 'Réservations & Modération Forum',
     finance: 'Transactions & Messages Contact',
+    profile: 'Mon profil',
   };
 
   return (
@@ -325,7 +327,7 @@ export const AdminDashboard: React.FC = () => {
               <button type="button" className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
                 {loading ? 'Chargement...' : 'Actualiser'}
               </button>
-              <ProfileMenu />
+              <ProfileMenu onOpenProfile={() => setTab('profile')} />
             </div>
           </div>
 
@@ -935,6 +937,9 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* ==================== 7. MON PROFIL ==================== */}
+              {tab === 'profile' && <ProfileView />}
             </>
           )}
         </div>

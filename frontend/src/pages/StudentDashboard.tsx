@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
 import { DualBrandLogos } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { ProfileView } from '../components/ProfileView';
 import { useApp } from '../context/AppContext';
 
 export const StudentDashboard: React.FC = () => {
   const { user, setView, logout, showToast } = useApp();
-  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'bookings'>(
+  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'bookings' | 'profile'>(
     () => (localStorage.getItem('fablearn_student_tab') as any) || 'overview'
   );
-  const setTab = (next: 'overview' | 'courses' | 'designs' | 'bookings') => {
+  const setTab = (next: 'overview' | 'courses' | 'designs' | 'bookings' | 'profile') => {
     setTabState(next);
     localStorage.setItem('fablearn_student_tab', next);
   };
@@ -62,10 +63,14 @@ export const StudentDashboard: React.FC = () => {
 
         <div className="admin-main">
           <div className="admin-topbar">
-            <h2 style={{ margin: 0, fontSize: 22 }}>Mon Espace Apprenant</h2>
-            <ProfileMenu />
+            <h2 style={{ margin: 0, fontSize: 22 }}>{tab === 'profile' ? 'Mon profil' : 'Mon Espace Apprenant'}</h2>
+            <ProfileMenu onOpenProfile={() => setTab('profile')} />
           </div>
 
+          {tab === 'profile' ? (
+            <ProfileView />
+          ) : (
+            <>
           <div className="kpi-row">
             <div className="kpi-card"><span>Formations suivies</span><strong>{data.enrollments.length}</strong></div>
             <div className="kpi-card"><span>Designs achetés</span><strong>{data.designPurchases.length}</strong></div>
@@ -129,6 +134,8 @@ export const StudentDashboard: React.FC = () => {
                 ))
               )}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
