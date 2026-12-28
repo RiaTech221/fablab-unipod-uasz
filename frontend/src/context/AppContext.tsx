@@ -130,6 +130,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
+    const protectedViews: AppView[] = ['admin', 'trainer', 'my-courses'];
+    if (protectedViews.includes(view) && !getToken()) {
+      setView('auth');
+    }
+  }, [view, user]);
+
+  useEffect(() => {
     localStorage.setItem('fablearn_cart', JSON.stringify(cart));
   }, [cart]);
 
@@ -147,7 +154,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToken(null);
     setUser(null);
     localStorage.removeItem('fablearn_user');
-    setView('home');
+    setView('auth');
     showToast('Déconnexion effectuée.');
   };
 
