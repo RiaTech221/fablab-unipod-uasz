@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { DualBrandLogos } from '../components/Icons';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { useApp } from '../context/AppContext';
 
 type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'finance';
@@ -324,8 +325,7 @@ export const AdminDashboard: React.FC = () => {
               <button type="button" className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
                 {loading ? 'Chargement...' : 'Actualiser'}
               </button>
-              <span className="admin-user-chip">{user?.name}</span>
-              <button type="button" className="btn btn-outline btn-sm" onClick={logout}>Déconnexion</button>
+              <ProfileMenu />
             </div>
           </div>
 

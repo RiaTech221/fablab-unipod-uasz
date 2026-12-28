@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
 import { DualBrandLogos } from '../components/Icons';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { useApp } from '../context/AppContext';
 
 export const StudentDashboard: React.FC = () => {
@@ -62,10 +63,7 @@ export const StudentDashboard: React.FC = () => {
         <div className="admin-main">
           <div className="admin-topbar">
             <h2 style={{ margin: 0, fontSize: 22 }}>Mon Espace Apprenant</h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)' }}>{user?.name}</span>
-              <button type="button" className="btn btn-outline btn-sm" onClick={logout}>Déconnexion</button>
-            </div>
+            <ProfileMenu />
           </div>
 
           <div className="kpi-row">
