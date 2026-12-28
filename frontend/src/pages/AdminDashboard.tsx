@@ -240,6 +240,23 @@ export const AdminDashboard: React.FC = () => {
   const coursePct = Math.round((courseRev / totalRev) * 100);
   const designPct = 100 - coursePct;
 
+  // Vertical Bar Chart data: Top 6 courses by revenue
+  const topCoursesChart = (overview?.courses || []).slice(0, 6).map((c: any) => {
+    const rev = (c.sales_count || 0) * (c.price || 0);
+    const shortName = c.title.split(':')[0].split('—')[0].trim().slice(0, 14);
+    return { id: c.id, label: shortName, fullTitle: c.title, sales: c.sales_count || 0, revenue: rev };
+  });
+  const maxCourseRev = Math.max(1000, ...topCoursesChart.map((x: any) => x.revenue));
+
+  // Payment methods breakdown
+  const methodTotalsMap = new Map<string, number>();
+  (overview?.transactions || []).forEach((t: any) => {
+    const key = t.payment_method || 'Autre';
+    methodTotalsMap.set(key, (methodTotalsMap.get(key) || 0) + (t.amount_paid || 0));
+  });
+  const paymentMethods = Array.from(methodTotalsMap.entries()).map(([name, amount]) => ({ name, amount }));
+  const maxMethodAmt = Math.max(1000, ...paymentMethods.map((m) => m.amount));
+
   const filteredUsers = (overview?.users || []).filter((u: any) => {
     const matchRole = userRoleFilter === 'all' || u.role === userRoleFilter;
     const q = userSearch.trim().toLowerCase();
@@ -266,8 +283,8 @@ export const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <section className="view animate-view">
-      <div className="admin-shell">
+    <section className="view admin-view-locked">
+      <div className="admin-shell admin-shell-fixed">
         <aside className="admin-sidebar">
           <div className="admin-side-brand">
             <DualBrandLogos dark compact />
@@ -347,126 +364,168 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* GRAPHIQUES VISUELS */}
-                  <div className="admin-charts-grid">
+                  {/* GRAPHIQUES VISUELS EXÉCUTIFS */}
+                  <div className="admin-charts-asymmetric">
+                    {/* DIAGRAMME EN COLONNES VERTICALES — REVENUS PAR FORMATION */}
                     <div className="panel chart-card">
                       <div className="chart-head">
-                        <h3>Répartition des revenus</h3>
-                        <span className="badge">Formations vs Designs</span>
+                        <div>
+                          <h3>Revenus par formation</h3>
+                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Comparatif en FCFA des formations les plus actives</span>
+                        </div>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('catalog')}>
+                          Catalogue →
+                        </button>
                       </div>
-                      <div className="donut-wrap">
-                        <svg viewBox="0 0 120 120" className="donut-svg">
-                          <circle cx="60" cy="60" r="46" fill="none" stroke="#e6f5ec" strokeWidth="14" />
-                          <circle
-                            cx="60"
-                            cy="60"
-                            r="46"
-                            fill="none"
-                            stroke="#09402b"
-                            strokeWidth="14"
-                            strokeDasharray={`${(coursePct / 100) * 289} 289`}
-                            transform="rotate(-90 60 60)"
-                          />
-                          <circle
-                            cx="60"
-                            cy="60"
-                            r="46"
-                            fill="none"
-                            stroke="#7cc22e"
-                            strokeWidth="14"
-                            strokeDasharray={`${(designPct / 100) * 289} 289`}
-                            strokeDashoffset={`${-(coursePct / 100) * 289}`}
-                            transform="rotate(-90 60 60)"
-                          />
-                          <text x="60" y="57" textAnchor="middle" fontSize="16" fontWeight="800" fill="#063320">
-                            {coursePct}%
-                          </text>
-                          <text x="60" y="72" textAnchor="middle" fontSize="8.5" fill="#466356">
-                            Formations
-                          </text>
-                        </svg>
-                        <div className="donut-legend">
-                          <div className="legend-row">
-                            <span className="dot dot-deep" />
-                            <div>
-                              <strong>Formations ({coursePct}%)</strong>
-                              <small>{formatFcfa(courseRev)}</small>
-                            </div>
-                          </div>
-                          <div className="legend-row">
-                            <span className="dot dot-leaf" />
-                            <div>
-                              <strong>Designs ({designPct}%)</strong>
-                              <small>{formatFcfa(designRev)}</small>
-                            </div>
-                          </div>
+                      <div className="vbar-chart">
+                        <div className="vbar-grid-lines" aria-hidden="true">
+                          <span /><span /><span /><span />
+                        </div>
+                        <div className="vbar-columns">
+                          {topCoursesChart.map((item: any, idx: number) => {
+                            const heightPct = Math.max(12, Math.round((item.revenue / maxCourseRev) * 100));
+                            return (
+                              <div key={item.id} className="vbar-col" title={`${item.fullTitle} — ${formatFcfa(item.revenue)} (${item.sales} ventes)`}>
+                                <span className="vbar-value">{item.revenue > 0 ? `${Math.round(item.revenue / 1000 * 10) / 10}k` : '0'}</span>
+                                <div className="vbar-track">
+                                  <div
+                                    className={`vbar-bar ${idx % 2 === 0 ? 'vbar-deep' : 'vbar-emerald'}`}
+                                    style={{ height: `${heightPct}%` }}
+                                  />
+                                </div>
+                                <span className="vbar-label">{item.label}</span>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
 
+                    {/* DONUT RÉPARTITION DES REVENUS */}
                     <div className="panel chart-card">
                       <div className="chart-head">
-                        <h3>Performance des formations</h3>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('catalog')}>
-                          Gérer →
-                        </button>
+                        <div>
+                          <h3>Sources de revenus</h3>
+                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Formations vs Boutique Designs</span>
+                        </div>
                       </div>
-                      <div className="bars-list">
-                        {overview.courses.slice(0, 5).map((c: any) => {
-                          const maxSales = Math.max(1, ...overview.courses.map((x: any) => x.sales_count || 0));
-                          const widthPct = Math.max(8, Math.round(((c.sales_count || 0) / maxSales) * 100));
-                          return (
-                            <div key={c.id} className="bar-item">
-                              <div className="bar-meta">
-                                <span>{c.title}</span>
-                                <strong>{c.sales_count} vente(s)</strong>
-                              </div>
-                              <div className="bar-track">
-                                <div className="bar-fill" style={{ width: `${widthPct}%` }} />
-                              </div>
-                            </div>
-                          );
-                        })}
+                      <div className="donut-vertical">
+                        <svg viewBox="0 0 140 140" className="donut-svg-lg">
+                          <circle cx="70" cy="70" r="52" fill="none" stroke="#eaf5ee" strokeWidth="16" />
+                          <circle
+                            cx="70"
+                            cy="70"
+                            r="52"
+                            fill="none"
+                            stroke="#09402b"
+                            strokeWidth="16"
+                            strokeLinecap="round"
+                            strokeDasharray={`${(coursePct / 100) * 326.7} 326.7`}
+                            transform="rotate(-90 70 70)"
+                          />
+                          <circle
+                            cx="70"
+                            cy="70"
+                            r="52"
+                            fill="none"
+                            stroke="#7cc22e"
+                            strokeWidth="16"
+                            strokeLinecap="round"
+                            strokeDasharray={`${(designPct / 100) * 326.7} 326.7`}
+                            strokeDashoffset={`${-(coursePct / 100) * 326.7}`}
+                            transform="rotate(-90 70 70)"
+                          />
+                          <text x="70" y="66" textAnchor="middle" fontSize="18" fontWeight="800" fill="#063320">
+                            {coursePct}%
+                          </text>
+                          <text x="70" y="83" textAnchor="middle" fontSize="9.5" fill="#466356">
+                            Formations
+                          </text>
+                        </svg>
+                        <div className="donut-pills">
+                          <div className="donut-pill">
+                            <span className="dot dot-deep" />
+                            <span>Formations</span>
+                            <strong>{formatFcfa(courseRev)}</strong>
+                          </div>
+                          <div className="donut-pill">
+                            <span className="dot dot-leaf" />
+                            <span>Designs</span>
+                            <strong>{formatFcfa(designRev)}</strong>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* ACTIVITÉ RÉCENTE & ALERTES */}
-                  <div className="admin-charts-grid" style={{ marginTop: 18 }}>
-                    <div className="panel">
+                  {/* LIGNE 2 : MOYENS DE PAIEMENT + JAUGE SANTÉ PARC + DERNIÈRES VENTES */}
+                  <div className="admin-bottom-trio">
+                    <div className="panel chart-card">
                       <div className="chart-head">
-                        <h3>Dernières transactions</h3>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('finance')}>
-                          Tout voir →
-                        </button>
+                        <h3>Moyens de paiement</h3>
                       </div>
-                      {overview.transactions.slice(0, 5).map((t: any, idx: number) => (
-                        <div key={idx} className="activity-row">
-                          <div>
-                            <strong>{t.item_title}</strong>
-                            <small>{t.buyer_name} · {t.payment_method}</small>
-                          </div>
-                          <strong style={{ color: '#09402b' }}>{formatFcfa(t.amount_paid)}</strong>
+                      <div className="vbar-chart vbar-compact">
+                        <div className="vbar-columns">
+                          {paymentMethods.map((m, i) => {
+                            const hPct = Math.max(16, Math.round((m.amount / maxMethodAmt) * 100));
+                            return (
+                              <div key={m.name} className="vbar-col" title={`${m.name} : ${formatFcfa(m.amount)}`}>
+                                <span className="vbar-value">{Math.round(m.amount / 1000 * 10) / 10}k</span>
+                                <div className="vbar-track">
+                                  <div className={`vbar-bar ${i === 0 ? 'vbar-deep' : i === 1 ? 'vbar-emerald' : 'vbar-leaf'}`} style={{ height: `${hPct}%` }} />
+                                </div>
+                                <span className="vbar-label">{m.name}</span>
+                              </div>
+                            );
+                          })}
                         </div>
-                      ))}
+                      </div>
                     </div>
 
-                    <div className="panel">
+                    <div className="panel chart-card gauge-card">
                       <div className="chart-head">
-                        <h3>État rapide du Parc</h3>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('parc')}>
-                          Ouvrir GMAO →
-                        </button>
+                        <h3>Santé du Parc</h3>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('parc')}>GMAO</button>
                       </div>
-                      {machines.map((m: any) => (
-                        <div key={m.id} className="activity-row">
+                      <div className="radial-gauge">
+                        <svg viewBox="0 0 120 120" className="gauge-svg">
+                          <circle cx="60" cy="60" r="46" fill="none" stroke="#eaf5ee" strokeWidth="12" />
+                          <circle
+                            cx="60"
+                            cy="60"
+                            r="46"
+                            fill="none"
+                            stroke="#138a55"
+                            strokeWidth="12"
+                            strokeLinecap="round"
+                            strokeDasharray={`${(parcHealthPct / 100) * 289} 289`}
+                            transform="rotate(-90 60 60)"
+                          />
+                          <text x="60" y="58" textAnchor="middle" fontSize="20" fontWeight="800" fill="#063320">
+                            {parcHealthPct}%
+                          </text>
+                          <text x="60" y="74" textAnchor="middle" fontSize="9" fill="#466356">
+                            Opérationnel
+                          </text>
+                        </svg>
+                        <small style={{ color: 'var(--muted)', textAlign: 'center' }}>
+                          {operationalCount} sur {machines.length} machines prêtes · {openAnomalies} anomalie(s)
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="panel chart-card">
+                      <div className="chart-head">
+                        <h3>Activité récente</h3>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('finance')}>Voir</button>
+                      </div>
+                      {overview.transactions.slice(0, 4).map((t: any, idx: number) => (
+                        <div key={idx} className="activity-row">
                           <div>
-                            <strong>{m.refInventaire} — {m.equipement}</strong>
-                            <small>{m.atelier} · {m.location}</small>
+                            <strong>{t.buyer_name}</strong>
+                            <small>{t.kind} · {t.payment_method}</small>
                           </div>
-                          <span className={`status-pill ${m.statut === 'Opérationnelle' ? 'st-ok' : 'st-warn'}`}>
-                            {m.statut}
-                          </span>
+                          <strong style={{ color: '#09402b', fontSize: 13 }}>{formatFcfa(t.amount_paid)}</strong>
                         </div>
                       ))}
                     </div>

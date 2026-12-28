@@ -73,8 +73,8 @@ export const TrainerDashboard: React.FC = () => {
   };
 
   return (
-    <section className="view">
-      <div className="admin-shell">
+    <section className="view admin-view-locked">
+      <div className="admin-shell admin-shell-fixed">
         <aside className="admin-sidebar">
           <div className="admin-side-brand">
             <DualBrandLogos dark compact />
