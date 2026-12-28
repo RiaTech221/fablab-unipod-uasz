@@ -5921,13 +5921,14 @@ body.in-fullscreen-view .auth-split-card {
   white-space: nowrap;
 }
 
-/* Modal Export MakerCase en charte UASZ */
+/* Modal Export MakerCase en charte UASZ — compact & parfaitement calibré */
 .export-modal-card {
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #ffffff;
-  border-radius: 20px;
-  overflow: hidden;
+  border-radius: 18px;
   border: 1px solid #cde2d6;
   box-shadow: 0 28px 70px -18px rgba(6, 51, 32, 0.45);
 }
@@ -5936,24 +5937,26 @@ body.in-fullscreen-view .auth-split-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 22px;
+  padding: 13px 20px;
   background: linear-gradient(125deg, #063320, #0f6b3a);
   color: #ffffff;
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 .export-close-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   background: transparent;
   color: #ffffff;
   cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
 .export-preview-strip {
-  padding: 18px 22px;
+  padding: 14px 20px;
   background: #f4faf6;
   border-bottom: 1px solid #dcece2;
 }
@@ -5961,28 +5964,31 @@ body.in-fullscreen-view .auth-split-card {
 .export-preview-svg {
   background: #ffffff;
   border-radius: 12px;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid #d7e6de;
+  display: grid;
+  place-items: center;
 }
 
 .export-preview-svg svg {
   width: 100%;
+  max-width: 480px;
   height: auto;
-  max-height: 160px;
+  max-height: 145px;
   display: block;
 }
 
 .export-tabs {
   display: flex;
   gap: 6px;
-  padding: 14px 22px 0;
+  padding: 10px 20px 0;
   border-bottom: 1px solid #e2eee7;
 }
 
 .export-tabs button {
   border: none;
   background: transparent;
-  padding: 9px 14px;
+  padding: 8px 12px;
   font-size: 13px;
   font-weight: 700;
   color: #466356;
@@ -5996,13 +6002,13 @@ body.in-fullscreen-view .auth-split-card {
 }
 
 .export-tab-panel {
-  padding: 18px 22px;
+  padding: 14px 20px;
 }
 
 .export-opts-row {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
@@ -6014,7 +6020,32 @@ body.in-fullscreen-view .auth-split-card {
   margin-bottom: 6px;
 }
 
-.export-color-field,
+.export-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cde0d5;
+  background: #f8fcfa;
+  cursor: pointer;
+}
+
+.export-color-pill code {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #063320;
+}
+
+.export-color-pill input[type="color"] {
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+
 .export-num-field {
   display: flex;
   flex-direction: column;
@@ -6025,43 +6056,62 @@ body.in-fullscreen-view .auth-split-card {
 }
 
 .export-num-field input {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid #cde0d5;
-  width: 120px;
+  width: 110px;
+  font-weight: 600;
 }
 
 .export-footer {
-  padding: 16px 22px 22px;
+  padding: 14px 20px 18px;
   background: #f8fcfa;
   border-top: 1px solid #e2eee7;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-.export-filename-row {
+.export-filename-inline {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.export-filename-inline label {
   font-size: 13px;
   font-weight: 700;
   color: #063320;
+  white-space: nowrap;
+  margin: 0;
 }
 
-.export-filename-row input {
+.export-filename-inline input {
   flex: 1;
-  padding: 9px 12px;
+  width: 100%;
+  padding: 8px 12px;
   border-radius: 9px;
   border: 1px solid #cde0d5;
   font-size: 13.5px;
   font-weight: 600;
+  color: #063320;
+  background: #ffffff;
 }
 
 .export-btn-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .export-btn-row {
+    grid-template-columns: 1fr;
+  }
+  .export-filename-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 @media (max-width: 960px) {

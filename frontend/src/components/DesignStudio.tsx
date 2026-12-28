@@ -138,14 +138,16 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
     return { list, maxX, maxY };
   }, [width, height, depth, closedBox]);
 
-  const generateSvgString = () => {
+  const generateSvgString = (forPreview = false) => {
+    const strokeW = forPreview ? Math.max(1.4, lineWidth * 2.2) : lineWidth;
+    const fontSize = forPreview ? 14 : 11;
     const paths = panels.list
       .map((p) => {
         const d = buildFingerRectPath(p.x, p.y, p.w, p.h, thickness, fingerSize, jointType, p.inv);
         const labelEl = showLabels
-          ? `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${labelColor}">${p.label}</text>`
+          ? `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${fontSize}" font-weight="700" fill="${labelColor}">${p.label}</text>`
           : '';
-        return `<path d="${d}" fill="none" stroke="${lineColor}" stroke-width="${lineWidth}" />${labelEl}`;
+        return `<path d="${d}" fill="${forPreview ? '#f7fcf9' : 'none'}" stroke="${lineColor}" stroke-width="${strokeW}" />${labelEl}`;
       })
       .join('\n  ');
 
@@ -442,7 +444,7 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
             </>
           ) : (
             <div className="studio-2d-viewport">
-              <div className="studio-2d-sheet" dangerouslySetInnerHTML={{ __html: generateSvgString() }} />
+              <div className="studio-2d-sheet" dangerouslySetInnerHTML={{ __html: generateSvgString(true) }} />
               <div className="studio-canvas-hint">
                 Plan 2D déplié ({panels.list.length} faces) · Kerf {kerf} mm · Trait {lineWidth} mm
               </div>
@@ -451,21 +453,24 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
         </div>
       </div>
 
-      {/* MODAL EXPORT COMPLET (STYLE MAKERCASE EN CHARTE VERT UASZ) */}
+      {/* MODAL EXPORT COMPLET (COMPACT, ÉPURÉ, CHARTE VERT UASZ) */}
       {showExportModal && (
-        <div className="pay-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="export-modal-card fade-up">
+        <div
+          className="pay-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowExportModal(false)}
+        >
+          <div className="export-modal-card fade-up" onClick={(e) => e.stopPropagation()}>
             <div className="export-modal-head">
-              <strong>Télécharger &amp; Exporter le modèle</strong>
+              <strong>Télécharger &amp; Exporter</strong>
               <button type="button" className="export-close-btn" onClick={() => setShowExportModal(false)}>✕</button>
             </div>
 
-            {/* Aperçu 2D de toutes les faces */}
             <div className="export-preview-strip">
-              <div className="export-preview-svg" dangerouslySetInnerHTML={{ __html: generateSvgString() }} />
+              <div className="export-preview-svg" dangerouslySetInnerHTML={{ __html: generateSvgString(true) }} />
             </div>
 
-            {/* Onglets Étiquettes / Formatage de ligne / Compensation de coupe */}
             <div className="export-tabs">
               <button type="button" className={exportTab === 'labels' ? 'active' : ''} onClick={() => setExportTab('labels')}>
                 Étiquettes
@@ -488,19 +493,25 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
                       <button type="button" className={!showLabels ? 'active' : ''} onClick={() => setShowLabels(false)}>Désactivé</button>
                     </div>
                   </div>
-                  <label className="export-color-field">
-                    <span>Couleur d&apos;étiquette</span>
-                    <input type="color" value={labelColor} onChange={(e) => setLabelColor(e.target.value)} />
-                  </label>
+                  <div>
+                    <span className="export-opt-label">Couleur d&apos;étiquette</span>
+                    <label className="export-color-pill">
+                      <code>{labelColor.toUpperCase()}</code>
+                      <input type="color" value={labelColor} onChange={(e) => setLabelColor(e.target.value)} />
+                    </label>
+                  </div>
                 </div>
               )}
 
               {exportTab === 'line' && (
                 <div className="export-opts-row">
-                  <label className="export-color-field">
-                    <span>Couleur du trait laser</span>
-                    <input type="color" value={lineColor} onChange={(e) => setLineColor(e.target.value)} />
-                  </label>
+                  <div>
+                    <span className="export-opt-label">Couleur du trait laser</span>
+                    <label className="export-color-pill">
+                      <code>{lineColor.toUpperCase()}</code>
+                      <input type="color" value={lineColor} onChange={(e) => setLineColor(e.target.value)} />
+                    </label>
+                  </div>
                   <label className="export-num-field">
                     <span>Épaisseur (mm)</span>
                     <input
@@ -517,8 +528,8 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
 
               {exportTab === 'kerf' && (
                 <div className="export-opts-row">
-                  <label className="export-num-field" style={{ flex: 1 }}>
-                    <span>Compensation du trait de coupe / Kerf (mm)</span>
+                  <label className="export-num-field">
+                    <span>Kerf / Trait de coupe (mm)</span>
                     <input
                       type="number"
                       step={0.05}
@@ -528,41 +539,45 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
                       onChange={(e) => setKerf(Number(e.target.value))}
                     />
                   </label>
-                  <small style={{ color: '#466356', maxWidth: 220 }}>
+                  <small style={{ color: '#466356', maxWidth: 260, lineHeight: 1.45 }}>
                     0.15 mm recommandé pour découpeuse laser CO2 (contreplaqué 3 mm).
                   </small>
                 </div>
               )}
             </div>
 
-            {/* Nom du fichier + boutons SVG / DXF / Fichier original */}
             <div className="export-footer">
-              <label className="export-filename-row">
-                <span>Nom du fichier</span>
-                <input type="text" value={exportName} onChange={(e) => setExportName(e.target.value)} />
-              </label>
+              <div className="export-filename-inline">
+                <label htmlFor="exportFileNameInput">Nom du fichier</label>
+                <input
+                  id="exportFileNameInput"
+                  type="text"
+                  value={exportName}
+                  onChange={(e) => setExportName(e.target.value)}
+                />
+              </div>
 
               <div className="export-btn-row">
                 <button
                   type="button"
                   className="btn btn-violet"
-                  onClick={() => triggerDownload(generateSvgString(), 'svg', 'image/svg+xml;charset=utf-8')}
+                  onClick={() => triggerDownload(generateSvgString(false), 'svg', 'image/svg+xml;charset=utf-8')}
                 >
-                  TÉLÉCHARGER SVG
+                  Télécharger SVG
                 </button>
                 <button
                   type="button"
                   className="btn btn-violet"
                   onClick={() => triggerDownload(generateDxfString(), 'dxf', 'application/dxf;charset=utf-8')}
                 >
-                  TÉLÉCHARGER DXF
+                  Télécharger DXF
                 </button>
                 <button
                   type="button"
                   className="btn btn-outline"
                   onClick={() => downloadProtectedFile(`/api/designs/${design.id}/download`, design.download_filename)}
                 >
-                  Fichier original ({design.download_filename})
+                  Fichier original
                 </button>
               </div>
             </div>
