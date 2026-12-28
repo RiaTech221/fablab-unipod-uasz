@@ -3275,3 +3275,48 @@ body.in-fullscreen-view .auth-split-card {
     padding: 32px 24px !important;
   }
 }
+
+
+/* Animation fluide continue de la vague serpentine (parallaxe 60fps) */
+@keyframes waveSerpentFlow {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.auth-wave-wrap {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  height: 100%;
+  width: 145px;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.auth-wave-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 200%;
+  will-change: transform;
+}
+
+.auth-wave-back {
+  animation: waveSerpentFlow 12s linear infinite;
+}
+
+.auth-wave-front {
+  animation: waveSerpentFlow 8s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .auth-wave-wrap {
+    display: none;
+  }
+}

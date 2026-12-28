@@ -70,16 +70,20 @@ export const AuthPage: React.FC = () => {
               Université Assane Seck de Ziguinchor · L&apos;Excellence, ma référence
             </div>
 
-            <svg className="auth-wave" viewBox="0 0 140 800" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                d="M140,0 L140,800 L18,800 C102,625 -22,445 52,265 C98,150 28,60 72,0 Z"
-                fill="rgba(124, 194, 46, 0.28)"
-              />
-              <path
-                d="M140,0 L140,800 L38,800 C112,620 -8,440 64,260 C106,150 42,60 84,0 Z"
-                fill="#ffffff"
-              />
-            </svg>
+            <div className="auth-wave-wrap" aria-hidden="true">
+              <svg className="auth-wave-layer auth-wave-back" viewBox="0 0 140 1600" preserveAspectRatio="none">
+                <path
+                  d="M140,0 L140,1600 L58,1600 C10,1400 106,1200 58,1000 C10,800 106,600 58,400 C10,200 106,0 58,0 Z"
+                  fill="rgba(124, 194, 46, 0.32)"
+                />
+              </svg>
+              <svg className="auth-wave-layer auth-wave-front" viewBox="0 0 140 1600" preserveAspectRatio="none">
+                <path
+                  d="M140,0 L140,1600 L72,1600 C24,1400 116,1200 72,1000 C24,800 116,600 72,400 C24,200 116,0 72,0 Z"
+                  fill="#ffffff"
+                />
+              </svg>
+            </div>
           </div>
 
           <div className="auth-form-side">
