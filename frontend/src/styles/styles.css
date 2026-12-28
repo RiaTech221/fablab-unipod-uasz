@@ -4357,3 +4357,94 @@ body.in-fullscreen-view .auth-split-card {
     padding: 18px;
   }
 }
+
+
+/* Progressive Disclosure — Infobulles fluides au survol (KPIs & Graphiques) */
+.has-tooltip {
+  position: relative;
+  cursor: default;
+}
+
+.hover-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(6px);
+  background: #063320;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(6, 51, 32, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 25;
+}
+
+.has-tooltip:hover .hover-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Focus + Infobulle sur colonnes verticales */
+.vbar-hover-col {
+  position: relative;
+  cursor: pointer;
+}
+
+.vbar-interactive .vbar-columns:hover .vbar-hover-col:not(:hover) .vbar-bar {
+  opacity: 0.45;
+}
+
+.vbar-tooltip {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #063320;
+  color: #ffffff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(6, 51, 32, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 25;
+}
+
+.vbar-tooltip strong {
+  display: block;
+  font-size: 12px;
+  color: #bbf7d0;
+}
+
+.vbar-tooltip span {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vbar-hover-col:hover .vbar-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.donut-pill {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.donut-pill-active,
+.donut-pill:hover {
+  border-color: #09402b !important;
+  background: #e6f5ec !important;
+}

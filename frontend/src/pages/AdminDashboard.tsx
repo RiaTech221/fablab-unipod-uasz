@@ -16,6 +16,7 @@ export const AdminDashboard: React.FC = () => {
   const [parcTab, setParcTabState] = useState<ParcSubTab>(
     () => (localStorage.getItem('fablearn_parc_tab') as ParcSubTab) || 'machines'
   );
+  const [hoveredDonut, setHoveredDonut] = useState<'courses' | 'designs' | null>(null);
   const setTab = (next: AdminTab) => {
     setTabState(next);
     localStorage.setItem('fablearn_admin_tab', next);
@@ -359,45 +360,42 @@ export const AdminDashboard: React.FC = () => {
               {tab === 'overview' && (
                 <div className="fade-up">
                   <div className="admin-kpi-grid">
-                    <div className="admin-kpi-card accent-deep">
+                    <div className="admin-kpi-card accent-deep has-tooltip">
                       <span>Chiffre d&apos;affaires</span>
                       <strong>{formatFcfa(overview.kpis.totalRevenue)}</strong>
-                      <small>{overview.kpis.totalSales} ventes validées</small>
+                      <div className="hover-tooltip">{overview.kpis.totalSales} ventes validées</div>
                     </div>
-                    <div className="admin-kpi-card">
-                      <span>Membres inscrits</span>
+                    <div className="admin-kpi-card has-tooltip">
+                      <span>Membres</span>
                       <strong>{overview.kpis.users}</strong>
-                      <small>
+                      <div className="hover-tooltip">
                         {overview.users.filter((u: any) => u.role === 'student').length} apprenants ·{' '}
                         {overview.users.filter((u: any) => u.role === 'trainer').length} formateurs
-                      </small>
+                      </div>
                     </div>
-                    <div className="admin-kpi-card">
-                      <span>Disponibilité Parc</span>
+                    <div className="admin-kpi-card has-tooltip">
+                      <span>Parc Machines</span>
                       <strong>{parcHealthPct}%</strong>
-                      <small>{operationalCount}/{machines.length} machines opérationnelles</small>
+                      <div className="hover-tooltip">{operationalCount}/{machines.length} opérationnelles</div>
                     </div>
-                    <div className="admin-kpi-card">
-                      <span>Activité Atelier</span>
+                    <div className="admin-kpi-card has-tooltip">
+                      <span>Réservations</span>
                       <strong>{overview.kpis.bookings}</strong>
-                      <small>{overview.kpis.topics} sujets forum · {openAnomalies} anomalie(s)</small>
+                      <div className="hover-tooltip">{overview.kpis.topics} sujets forum · {openAnomalies} anomalie(s)</div>
                     </div>
                   </div>
 
                   {/* GRAPHIQUES VISUELS EXÉCUTIFS */}
                   <div className="admin-charts-asymmetric">
-                    {/* DIAGRAMME EN COLONNES VERTICALES — REVENUS PAR FORMATION */}
+                    {/* DIAGRAMME EN COLONNES VERTICALES — DÉTAILS AU SURVOL */}
                     <div className="panel chart-card">
                       <div className="chart-head">
-                        <div>
-                          <h3>Revenus par formation</h3>
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Comparatif en FCFA des formations les plus actives</span>
-                        </div>
+                        <h3>Revenus par formation</h3>
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('catalog')}>
                           Catalogue →
                         </button>
                       </div>
-                      <div className="vbar-chart">
+                      <div className="vbar-chart vbar-interactive">
                         <div className="vbar-grid-lines" aria-hidden="true">
                           <span /><span /><span /><span />
                         </div>
@@ -405,8 +403,11 @@ export const AdminDashboard: React.FC = () => {
                           {topCoursesChart.map((item: any, idx: number) => {
                             const heightPct = Math.max(12, Math.round((item.revenue / maxCourseRev) * 100));
                             return (
-                              <div key={item.id} className="vbar-col" title={`${item.fullTitle} — ${formatFcfa(item.revenue)} (${item.sales} ventes)`}>
-                                <span className="vbar-value">{item.revenue > 0 ? `${Math.round(item.revenue / 1000 * 10) / 10}k` : '0'}</span>
+                              <div key={item.id} className="vbar-col vbar-hover-col">
+                                <div className="vbar-tooltip">
+                                  <strong>{formatFcfa(item.revenue)}</strong>
+                                  <span>{item.sales} vente(s)</span>
+                                </div>
                                 <div className="vbar-track">
                                   <div
                                     className={`vbar-bar ${idx % 2 === 0 ? 'vbar-deep' : 'vbar-emerald'}`}
@@ -421,13 +422,10 @@ export const AdminDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* DONUT RÉPARTITION DES REVENUS */}
+                    {/* DONUT RÉPARTITION DES REVENUS — INTERACTIF AU SURVOL */}
                     <div className="panel chart-card">
                       <div className="chart-head">
-                        <div>
-                          <h3>Sources de revenus</h3>
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Formations vs Boutique Designs</span>
-                        </div>
+                        <h3>Sources de revenus</h3>
                       </div>
                       <div className="donut-vertical">
                         <svg viewBox="0 0 140 140" className="donut-svg-lg">
@@ -438,10 +436,13 @@ export const AdminDashboard: React.FC = () => {
                             r="52"
                             fill="none"
                             stroke="#09402b"
-                            strokeWidth="16"
+                            strokeWidth={hoveredDonut === 'courses' ? 19 : 16}
                             strokeLinecap="round"
                             strokeDasharray={`${(coursePct / 100) * 326.7} 326.7`}
                             transform="rotate(-90 70 70)"
+                            style={{ cursor: 'pointer', transition: 'stroke-width 0.2s ease' }}
+                            onMouseEnter={() => setHoveredDonut('courses')}
+                            onMouseLeave={() => setHoveredDonut(null)}
                           />
                           <circle
                             cx="70"
@@ -449,29 +450,42 @@ export const AdminDashboard: React.FC = () => {
                             r="52"
                             fill="none"
                             stroke="#7cc22e"
-                            strokeWidth="16"
+                            strokeWidth={hoveredDonut === 'designs' ? 19 : 16}
                             strokeLinecap="round"
                             strokeDasharray={`${(designPct / 100) * 326.7} 326.7`}
                             strokeDashoffset={`${-(coursePct / 100) * 326.7}`}
                             transform="rotate(-90 70 70)"
+                            style={{ cursor: 'pointer', transition: 'stroke-width 0.2s ease' }}
+                            onMouseEnter={() => setHoveredDonut('designs')}
+                            onMouseLeave={() => setHoveredDonut(null)}
                           />
-                          <text x="70" y="66" textAnchor="middle" fontSize="18" fontWeight="800" fill="#063320">
-                            {coursePct}%
+                          <text x="70" y="66" textAnchor="middle" fontSize="17" fontWeight="800" fill="#063320">
+                            {hoveredDonut === 'designs' ? `${designPct}%` : `${coursePct}%`}
                           </text>
                           <text x="70" y="83" textAnchor="middle" fontSize="9.5" fill="#466356">
-                            Formations
+                            {hoveredDonut === 'designs'
+                              ? formatFcfa(designRev)
+                              : hoveredDonut === 'courses'
+                                ? formatFcfa(courseRev)
+                                : 'Formations'}
                           </text>
                         </svg>
                         <div className="donut-pills">
-                          <div className="donut-pill">
+                          <div
+                            className={`donut-pill ${hoveredDonut === 'courses' ? 'donut-pill-active' : ''}`}
+                            onMouseEnter={() => setHoveredDonut('courses')}
+                            onMouseLeave={() => setHoveredDonut(null)}
+                          >
                             <span className="dot dot-deep" />
                             <span>Formations</span>
-                            <strong>{formatFcfa(courseRev)}</strong>
                           </div>
-                          <div className="donut-pill">
+                          <div
+                            className={`donut-pill ${hoveredDonut === 'designs' ? 'donut-pill-active' : ''}`}
+                            onMouseEnter={() => setHoveredDonut('designs')}
+                            onMouseLeave={() => setHoveredDonut(null)}
+                          >
                             <span className="dot dot-leaf" />
                             <span>Designs</span>
-                            <strong>{formatFcfa(designRev)}</strong>
                           </div>
                         </div>
                       </div>
