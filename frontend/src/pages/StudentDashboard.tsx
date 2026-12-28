@@ -5,7 +5,13 @@ import { useApp } from '../context/AppContext';
 
 export const StudentDashboard: React.FC = () => {
   const { user, setView, logout, showToast } = useApp();
-  const [tab, setTab] = useState<'overview' | 'courses' | 'designs' | 'bookings'>('overview');
+  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'bookings'>(
+    () => (localStorage.getItem('fablearn_student_tab') as any) || 'overview'
+  );
+  const setTab = (next: 'overview' | 'courses' | 'designs' | 'bookings') => {
+    setTabState(next);
+    localStorage.setItem('fablearn_student_tab', next);
+  };
   const [data, setData] = useState<{ enrollments: any[]; designPurchases: any[]; bookings: any[] }>({
     enrollments: [],
     designPurchases: [],

@@ -5,7 +5,13 @@ import { useApp } from '../context/AppContext';
 
 export const TrainerDashboard: React.FC = () => {
   const { user, setView, logout, showToast } = useApp();
-  const [tab, setTab] = useState<'overview' | 'courses' | 'designs' | 'services' | 'sales'>('overview');
+  const [tab, setTabState] = useState<'overview' | 'courses' | 'designs' | 'services' | 'sales'>(
+    () => (localStorage.getItem('fablearn_trainer_tab') as any) || 'overview'
+  );
+  const setTab = (next: 'overview' | 'courses' | 'designs' | 'services' | 'sales') => {
+    setTabState(next);
+    localStorage.setItem('fablearn_trainer_tab', next);
+  };
   const [dash, setDash] = useState<any>(null);
 
   const [courseTitle, setCourseTitle] = useState('');

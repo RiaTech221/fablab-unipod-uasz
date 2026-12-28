@@ -2,6 +2,42 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiRequest, getToken, setToken } from '../api/client';
 import type { AppView, CartItem, User } from '../types';
 
+const VALID_VIEWS: AppView[] = [
+  'home',
+  'catalog',
+  'about',
+  'designs',
+  'machines',
+  'forum',
+  'contact',
+  'auth',
+  'my-courses',
+  'trainer',
+  'admin',
+];
+
+function getInitialView(): AppView {
+  try {
+    const hash = window.location.hash.replace(/^#\/?/, '') as AppView;
+    if (VALID_VIEWS.includes(hash)) return hash;
+    const saved = localStorage.getItem('fablearn_view') as AppView | null;
+    if (saved && VALID_VIEWS.includes(saved)) return saved;
+  } catch {
+    // ignore in non-browser test env
+  }
+  return 'home';
+}
+
+function getInitialUser(): User | null {
+  try {
+    if (!getToken()) return null;
+    const raw = localStorage.getItem('fablearn_user');
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
 interface Toast {
   id: number;
   message: string;
@@ -28,8 +64,8 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [view, setView] = useState<AppView>('home');
+  const [user, setUser] = useState<User | null>(getInitialUser);
+  const [view, setViewState] = useState<AppView>(getInitialView);
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('fablearn_cart') || '[]');
@@ -39,6 +75,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [cartOpen, setCartOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const setView = (v: AppView) => {
+    setViewState(v);
+    try {
+      localStorage.setItem('fablearn_view', v);
+      if (window.location.hash !== `#/${v}`) {
+        window.history.replaceState(null, '', `#/${v}`);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#\/?/, '') as AppView;
+      if (VALID_VIEWS.includes(hash)) {
+        setViewState(hash);
+        localStorage.setItem('fablearn_view', hash);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const showToast = (message: string, type: 'ok' | 'err' = 'ok') => {
     const id = Date.now() + Math.random();
@@ -51,14 +111,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const refreshMe = async () => {
     if (!getToken()) {
       setUser(null);
+      localStorage.removeItem('fablearn_user');
       return;
     }
     try {
       const data = await apiRequest<{ user: User }>('/api/auth/me');
       setUser(data.user);
+      localStorage.setItem('fablearn_user', JSON.stringify(data.user));
     } catch {
       setToken(null);
       setUser(null);
+      localStorage.removeItem('fablearn_user');
     }
   };
 
@@ -73,6 +136,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginSuccess = (token: string, loggedUser: User) => {
     setToken(token);
     setUser(loggedUser);
+    localStorage.setItem('fablearn_user', JSON.stringify(loggedUser));
     showToast(`Bienvenue ${loggedUser.name} !`);
     if (loggedUser.role === 'admin') setView('admin');
     else if (loggedUser.role === 'trainer') setView('trainer');
@@ -82,6 +146,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setToken(null);
     setUser(null);
+    localStorage.removeItem('fablearn_user');
     setView('home');
     showToast('Déconnexion effectuée.');
   };

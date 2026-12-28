@@ -8,8 +8,20 @@ type ParcSubTab = 'machines' | 'plans' | 'logs' | 'anomalies' | 'reports';
 
 export const AdminDashboard: React.FC = () => {
   const { user, setView, logout, showToast } = useApp();
-  const [tab, setTab] = useState<AdminTab>('overview');
-  const [parcTab, setParcTab] = useState<ParcSubTab>('machines');
+  const [tab, setTabState] = useState<AdminTab>(
+    () => (localStorage.getItem('fablearn_admin_tab') as AdminTab) || 'overview'
+  );
+  const [parcTab, setParcTabState] = useState<ParcSubTab>(
+    () => (localStorage.getItem('fablearn_parc_tab') as ParcSubTab) || 'machines'
+  );
+  const setTab = (next: AdminTab) => {
+    setTabState(next);
+    localStorage.setItem('fablearn_admin_tab', next);
+  };
+  const setParcTab = (next: ParcSubTab) => {
+    setParcTabState(next);
+    localStorage.setItem('fablearn_parc_tab', next);
+  };
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<any>(null);
   const [parc, setParc] = useState<any>(null);
