@@ -4736,3 +4736,254 @@ body.in-fullscreen-view .auth-split-card {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== SECTIONS INSTITUTIONNELLES "LE FABLAB" — CHARTE VERT UASZ ===== */
+.uasz-hl {
+  display: inline-block;
+  background: #09402b;
+  color: #ffffff;
+  padding: 2px 12px 4px;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.uasz-hl-light {
+  display: inline-block;
+  background: rgba(124, 194, 46, 0.24);
+  border: 1px solid rgba(167, 243, 208, 0.35);
+  color: #ffffff;
+  padding: 2px 14px 4px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.fab-story-section {
+  padding: 64px 24px 56px;
+}
+
+.fab-story-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 44px;
+  align-items: center;
+  margin-bottom: 56px;
+}
+
+.fab-section-title {
+  margin: 0 0 18px;
+  font-size: clamp(24px, 3vw, 32px);
+  color: #063320;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.fab-story-text {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #355043;
+}
+
+.fab-hub-card {
+  background: linear-gradient(135deg, #eef8f2 0%, #d8f3e3 55%, #e6f6dc 100%);
+  border: 1px solid #c6e4d2;
+  border-radius: 20px;
+  min-height: 250px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fab-hub-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -18px rgba(6, 51, 32, 0.22);
+}
+
+.fab-hub-icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #063320, #138a55);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  box-shadow: 0 12px 24px -10px rgba(6, 51, 32, 0.42);
+}
+
+.fab-hub-card strong {
+  font-size: 18px;
+  color: #063320;
+}
+
+.fab-hub-card span {
+  font-size: 13.5px;
+  color: #3e6050;
+  font-weight: 500;
+}
+
+.fab-info-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  padding-top: 32px;
+  border-top: 1px solid #e2eee7;
+}
+
+.fab-sub-title {
+  margin: 0 0 12px;
+  font-size: 21px;
+  color: #063320;
+  line-height: 1.3;
+}
+
+.fab-info-block p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #355043;
+}
+
+/* Bandeau Équipe — Dégradé Vert Foncé UASZ → Émeraude */
+.fab-team-band {
+  background: linear-gradient(125deg, #063320 0%, #09402b 45%, #0f6b3a 82%, #138a55 100%);
+  padding: 64px 0;
+  margin: 12px 0 20px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.fab-team-heading {
+  margin: 0 0 40px;
+  font-size: clamp(24px, 3vw, 32px);
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.fab-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  text-align: center;
+}
+
+.fab-team-card {
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.fab-team-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(124, 194, 46, 0.5);
+}
+
+.fab-team-avatar {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #042115;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 auto 16px;
+  border: 3px solid rgba(124, 194, 46, 0.65);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+}
+
+.fab-team-card h4 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.fab-team-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(232, 245, 238, 0.88);
+}
+
+/* Pour qui ? */
+.fab-forwho-section {
+  padding: 56px 24px 64px;
+}
+
+.fab-forwho-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-top: 26px;
+}
+
+.fab-forwho-note {
+  background: #f5fbf7;
+  border: 1px solid #d7e6de;
+  border-left: 4px solid #09402b;
+  border-radius: 14px;
+  padding: 24px 22px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #092c1e;
+}
+
+.fab-forwho-card {
+  text-align: center;
+  padding: 26px 20px;
+  border-radius: 16px;
+  border: 1px solid #e2eee7;
+  background: #ffffff;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.fab-forwho-card:hover {
+  transform: translateY(-4px);
+  border-color: #138a55;
+  box-shadow: 0 16px 32px -16px rgba(6, 51, 32, 0.2);
+}
+
+.fab-forwho-circle {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2px solid #09402b;
+  background: #eef8f2;
+  color: #09402b;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.fab-forwho-card:hover .fab-forwho-circle {
+  background: #09402b;
+  color: #ffffff;
+}
+
+.fab-forwho-card h4 {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  color: #063320;
+}
+
+@media (max-width: 900px) {
+  .fab-story-grid,
+  .fab-info-two-col,
+  .fab-team-grid,
+  .fab-forwho-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

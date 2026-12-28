@@ -18,6 +18,24 @@ const STEPS = [
   { num: '04', title: 'Fabriquer', sub: 'Au FabLab UniPod' },
 ];
 
+const TEAM_MEMBERS = [
+  {
+    initials: 'DD',
+    name: 'Formateur UNIPOD-UASZ',
+    role: 'Responsable FabLab & formateur en découpe laser, impression 3D et modélisation MakerCase.',
+  },
+  {
+    initials: 'CM',
+    name: 'Claire Martin',
+    role: 'Mentore en électronique embarquée, Arduino, KiCad et accompagnement prototypage.',
+  },
+  {
+    initials: 'AK',
+    name: 'Aminata Koné',
+    role: 'Designeuse CAO & animatrice communauté forum et ateliers débutants.',
+  },
+];
+
 export const HomePage: React.FC = () => {
   const { user, setView } = useApp();
   const [featured, setFeatured] = useState<Course[]>([]);
@@ -150,6 +168,131 @@ export const HomePage: React.FC = () => {
             <small>{s.sub}</small>
           </div>
         ))}
+      </div>
+
+      {/* SECTION 1 — LA FABRIQUE DE L'INNOVATION */}
+      <div className="container fab-story-section">
+        <div className="fab-story-grid">
+          <div className="fade-up">
+            <h2 className="fab-section-title">
+              <span className="uasz-hl">La Fabrique</span> de l&apos;Innovation
+            </h2>
+            <p className="fab-story-text">
+              UniPod × UASZ est un hub FabLab ouvert permettant aux apprenants, makers, étudiants et formateurs
+              de partager leurs compétences, diffuser leurs designs numériques et accéder aux machines de
+              prototypage rapide.
+            </p>
+            <p className="fab-story-text">
+              Nous proposons un parcours complet allant de la formation en ligne à moindre coût jusqu&apos;à la
+              fabrication réelle sur le campus de Ziguinchor.
+            </p>
+            <button
+              type="button"
+              className="btn btn-violet"
+              style={{ marginTop: 10 }}
+              onClick={() => setView('catalog')}
+            >
+              Découvrir nos formations
+            </button>
+          </div>
+
+          <div className="fab-hub-card fade-up delay-1">
+            <div className="fab-hub-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 21h18" />
+                <path d="M5 21V10" />
+                <path d="M9 21V10" />
+                <path d="M15 21V10" />
+                <path d="M19 21V10" />
+                <path d="M2 10l10-7 10 7H2z" />
+              </svg>
+            </div>
+            <strong>Atelier &amp; Hub FabLab</strong>
+            <span>Prototypage · Modélisation · Partage</span>
+          </div>
+        </div>
+
+        {/* SECTION 2 — LE FABLAB & COMMENT REJOINDRE */}
+        <div className="fab-info-two-col">
+          <div className="fab-info-block fade-up">
+            <h3 className="fab-sub-title">
+              Le <span className="uasz-hl">FabLab</span>
+            </h3>
+            <p>
+              Le FabLab — <em>fabrication laboratory</em> — est un atelier basé sur l&apos;apprentissage par la
+              pratique (« Do It Yourself »). Il dispose de machines conventionnelles et à commande numérique :
+              imprimantes 3D, découpeuse laser, fraiseuses CNC et stations électroniques.
+            </p>
+          </div>
+          <div className="fab-info-block fade-up delay-1">
+            <h3 className="fab-sub-title">Comment rejoindre le FabLab ?</h3>
+            <p>
+              Avant d&apos;utiliser les machines en autonomie, formez-vous grâce aux cours en ligne proposés par
+              nos formateurs, téléchargez vos premiers gabarits MakerCase et réservez votre créneau en ligne.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 3 — L'ÉQUIPE DU FABLAB (DÉGRADÉ VERT UASZ) */}
+      <div className="fab-team-band">
+        <div className="container">
+          <h2 className="fab-team-heading fade-up">
+            <span className="uasz-hl-light">L&apos;équipe</span> du FabLab
+          </h2>
+          <div className="fab-team-grid">
+            {TEAM_MEMBERS.map((member, idx) => (
+              <div key={member.initials} className={`fab-team-card fade-up delay-${idx + 1}`}>
+                <div className="fab-team-avatar">{member.initials}</div>
+                <h4>{member.name}</h4>
+                <p>{member.role}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 4 — POUR QUI ? */}
+      <div className="container fab-forwho-section">
+        <h2 className="fab-section-title fade-up">
+          Pour <span className="uasz-hl">qui ?</span>
+        </h2>
+        <div className="fab-forwho-grid">
+          <div className="fab-forwho-note fade-up">
+            Le FabLab est ouvert aux étudiants, chercheurs, artisans, entrepreneurs et passionnés qui souhaitent
+            apprendre et prototyper à moindre coût.
+          </div>
+
+          <div className="fab-forwho-card fade-up delay-1">
+            <div className="fab-forwho-circle" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <h4>Étudiants &amp; Apprenants</h4>
+            <button type="button" className="btn btn-violet btn-sm" onClick={() => setView('catalog')}>
+              Accéder aux cours
+            </button>
+          </div>
+
+          <div className="fab-forwho-card fade-up delay-2">
+            <div className="fab-forwho-circle" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </div>
+            <h4>Formateurs &amp; Créateurs</h4>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setView(user?.role === 'trainer' ? 'trainer' : 'auth')}
+            >
+              Devenir formateur
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* CTA FINAL SOBRE */}

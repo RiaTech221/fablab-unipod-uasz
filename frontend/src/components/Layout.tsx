@@ -8,7 +8,7 @@ export const Navbar: React.FC = () => {
   const { user, view, setView, cart, setCartOpen } = useApp();
 
   const items: { id: AppView; label: string }[] = [
-    { id: 'home', label: 'Accueil' },
+    { id: 'home', label: 'Le FabLab' },
     { id: 'catalog', label: 'Formations' },
     { id: 'designs', label: 'Designs' },
     { id: 'machines', label: 'Machines' },
