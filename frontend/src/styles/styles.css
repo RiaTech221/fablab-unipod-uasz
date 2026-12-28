@@ -4714,3 +4714,25 @@ body.in-fullscreen-view .auth-split-card {
     background: transparent;
   }
 }
+
+
+/* Carte Reprendre l'apprentissage (Espace Apprenant) */
+.resume-course-card {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  border: 1px solid #d7e6de;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f8fcfa;
+}
+
+.resume-course-card .course-visual {
+  height: 100%;
+  min-height: 132px;
+}
+
+@media (max-width: 720px) {
+  .resume-course-card {
+    grid-template-columns: 1fr;
+  }
+}
