@@ -4368,8 +4368,8 @@ body.in-fullscreen-view .auth-split-card {
 .hover-tooltip {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%) translateY(6px);
+  top: calc(100% + 8px);
+  transform: translateX(-50%) translateY(-4px);
   background: #063320;
   color: #ffffff;
   font-size: 12px;
@@ -4380,8 +4380,8 @@ body.in-fullscreen-view .auth-split-card {
   box-shadow: 0 10px 24px rgba(6, 51, 32, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 25;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 35;
 }
 
 .has-tooltip:hover .hover-tooltip {
