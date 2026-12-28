@@ -3,9 +3,10 @@ import { apiRequest, formatFcfa } from '../api/client';
 import { DualBrandLogos, SidebarIcon } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { ProfileView } from '../components/ProfileView';
+import { SiteManagementPanel } from '../components/SiteManagementPanel';
 import { useApp } from '../context/AppContext';
 
-type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'finance' | 'profile';
+type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'finance' | 'site' | 'profile';
 type ParcSubTab = 'machines' | 'plans' | 'logs' | 'anomalies' | 'reports';
 
 export const AdminDashboard: React.FC = () => {
@@ -336,6 +337,7 @@ export const AdminDashboard: React.FC = () => {
     { id: 'catalog', label: 'Formations & Designs' },
     { id: 'operations', label: 'Réservations & Forum' },
     { id: 'finance', label: 'Transactions & Messages', badge: overview?.contacts?.length || undefined },
+    { id: 'site', label: 'Gestion du site' },
   ];
 
   const pageTitles: Record<AdminTab, string> = {
@@ -345,6 +347,7 @@ export const AdminDashboard: React.FC = () => {
     catalog: 'Catalogue Formations & Designs',
     operations: 'Réservations & Modération Forum',
     finance: 'Transactions & Messages Contact',
+    site: 'Gestion du site',
     profile: 'Mon profil',
   };
 
@@ -364,7 +367,7 @@ export const AdminDashboard: React.FC = () => {
                 onClick={() => setTab(item.id)}
               >
                 <span className="side-btn-left">
-                  <SidebarIcon name={item.id} />
+                  <SidebarIcon name={item.id === 'site' ? 'services' : item.id} />
                   <span>{item.label}</span>
                 </span>
                 {item.badge !== undefined && <em className="side-badge">{item.badge}</em>}
@@ -406,7 +409,9 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div className="admin-content-body">
 
-          {loading && !overview ? (
+          {tab === 'site' ? (
+            <SiteManagementPanel />
+          ) : loading && !overview ? (
             <div className="admin-skeleton-grid">
               <div className="skeleton-box" />
               <div className="skeleton-box" />

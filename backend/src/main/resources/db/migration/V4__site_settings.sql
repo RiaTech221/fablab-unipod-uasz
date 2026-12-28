@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS site_settings (
+    setting_key VARCHAR(80) PRIMARY KEY,
+    setting_value LONGTEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

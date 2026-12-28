@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiRequest, getToken, setToken } from '../api/client';
 import type { AppView, CartItem, User } from '../types';
+import { DEFAULT_SITE_CONTENT, mergeSiteContent, type SiteContent } from '../utils/siteContent';
 
 const VALID_VIEWS: AppView[] = [
   'home',
@@ -59,6 +60,9 @@ interface AppContextValue {
   loginSuccess: (token: string, user: User) => void;
   logout: () => void;
   refreshMe: () => Promise<void>;
+  siteContent: SiteContent;
+  setSiteContent: (next: SiteContent) => void;
+  refreshSiteContent: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -75,6 +79,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [cartOpen, setCartOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [siteContent, setSiteContentState] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+
+  const setSiteContent = (next: SiteContent) => {
+    setSiteContentState(mergeSiteContent(next));
+  };
+
+  const refreshSiteContent = async () => {
+    try {
+      const data = await apiRequest<Partial<SiteContent>>('/api/site/content');
+      setSiteContentState(mergeSiteContent(data));
+    } catch {
+      // keep defaults offline
+    }
+  };
 
   const setView = (v: AppView) => {
     setViewState(v);
@@ -127,6 +145,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     refreshMe();
+    refreshSiteContent();
   }, []);
 
   useEffect(() => {
@@ -192,6 +211,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loginSuccess,
         logout,
         refreshMe,
+        siteContent,
+        setSiteContent,
+        refreshSiteContent,
       }}
     >
       {children}

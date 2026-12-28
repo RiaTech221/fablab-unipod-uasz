@@ -73,7 +73,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/health", "/actuator/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/contact", "/api/payments/wave/webhook", "/api/payments/orange-money/webhook").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/payments/providers", "/api/courses/**", "/api/designs", "/api/forum/**", "/api/bookings", "/api/services").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/site/content", "/api/payments/providers", "/api/courses/**", "/api/designs", "/api/forum/**", "/api/bookings", "/api/services").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/trainer/profile").authenticated()
                         .requestMatchers("/api/trainer/**").hasAnyRole("TRAINER", "ADMIN")

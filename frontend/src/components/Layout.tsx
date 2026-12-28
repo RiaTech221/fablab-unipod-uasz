@@ -73,25 +73,23 @@ export const Navbar: React.FC = () => {
 };
 
 export const Footer: React.FC = () => {
-  const { user, setView, logout } = useApp();
+  const { user, setView, logout, siteContent } = useApp();
   return (
     <footer className="fab-footer">
       <div className="fab-footer-top">
         <div className="container footer-minimal-grid">
           <div>
             <DualBrandLogos />
-            <p className="footer-tagline">
-              L&apos;Excellence, ma référence · BP 523, Ziguinchor, Sénégal.
-            </p>
+            <p className="footer-tagline">{siteContent.footerTagline}</p>
           </div>
           <div className="footer-hours">
             <h4>Horaires</h4>
-            <p>Lun – Jeu : 8h30 – 18h30 · Ven : 8h30 – 18h · Sam : 9h – 14h</p>
+            <p>{siteContent.footerHours}</p>
           </div>
         </div>
       </div>
       <div className="container fab-footer-bottom">
-        <span>© 2026 UniPod × Université Assane Seck de Ziguinchor</span>
+        <span>{siteContent.footerCopyright}</span>
         <div className="footer-auth-actions">
           {user ? (
             <>

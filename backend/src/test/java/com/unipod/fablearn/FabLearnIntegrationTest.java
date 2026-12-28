@@ -287,4 +287,37 @@ class FabLearnIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hasAccess", is(true)));
     }
+
+    @Test
+    void adminCanUpdateSiteContentAndPublicCanReadIt() throws Exception {
+        String adminToken = loginAs("admin@fablab.com", "demo1234");
+        String studentToken = loginAs("apprenant@fablab.com", "demo1234");
+
+        // Public read returns default UASZ content
+        mockMvc.perform(get("/api/site/content"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.footerHours", containsString("8h30")));
+
+        // Student cannot update site content
+        mockMvc.perform(put("/api/admin/site/content")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("footerHours", "Hacked"))))
+                .andExpect(status().isForbidden());
+
+        // Admin updates hours -> persisted and returned publicly
+        mockMvc.perform(put("/api/admin/site/content")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "heroTitle", "FabLab UniPod UASZ 2026",
+                                "footerHours", "Lun – Ven : 9h – 18h"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok", is(true)));
+
+        mockMvc.perform(get("/api/site/content"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.footerHours", is("Lun – Ven : 9h – 18h")));
+    }
 }
