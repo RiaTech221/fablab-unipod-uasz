@@ -4,7 +4,10 @@ export const DualBrandLogos: React.FC<{ dark?: boolean; compact?: boolean }> = (
   <div className={`dual-logos ${dark ? 'dual-logos-dark' : ''} ${compact ? 'dual-logos-compact' : ''}`}>
     <img src="/logo-uasz.jpg" alt="Université Assane Seck de Ziguinchor" className="logo-uasz-img" />
     <span className="dual-logos-sep" aria-hidden="true" />
-    <img src="/logo-unipod.jpg" alt="UniPod" className="logo-unipod-img" />
+    <div className="brand-lockup-right">
+      <img src="/logo-unipod.png" alt="UniPod" className="logo-unipod-clean" />
+      <span className="brand-lockup-sub">FABLAB · UASZ</span>
+    </div>
   </div>
 );
 

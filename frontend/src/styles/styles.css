@@ -3960,3 +3960,50 @@ body.in-fullscreen-view .auth-split-card {
     padding: 20px !important;
   }
 }
+
+
+/* Bloc-marque institutionnel épuré (UASZ + UniPod détouré sans fond noir) */
+.brand-lockup-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.logo-unipod-clean {
+  height: 24px;
+  width: auto;
+  display: block;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain;
+  transition: transform 0.22s ease;
+}
+
+.dual-logos:hover .logo-unipod-clean {
+  transform: translateY(-1px);
+}
+
+.brand-lockup-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #466356;
+  text-transform: uppercase;
+}
+
+.dual-logos-dark .brand-lockup-sub {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dual-logos-compact .logo-unipod-clean {
+  height: 20px;
+}
+
+.dual-logos-compact .brand-lockup-sub {
+  font-size: 8.5px;
+}
