@@ -31,6 +31,18 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:4173,capacitor://localhost,http://localhost}
   seed:
     enabled: ${APP_SEED_ENABLED:true}
+  payments:
+    frontend-base-url: ${APP_FRONTEND_URL:https://fablab-unipod-uasz.vercel.app}
+    backend-base-url: ${APP_BACKEND_URL:https://fablab-unipod-uasz-api.onrender.com}
+    wave:
+      api-key: ${WAVE_API_KEY:}
+      webhook-secret: ${WAVE_WEBHOOK_SECRET:}
+      api-base: ${WAVE_API_BASE:https://api.wave.com}
+    orange-money:
+      client-id: ${OM_CLIENT_ID:}
+      client-secret: ${OM_CLIENT_SECRET:}
+      merchant-key: ${OM_MERCHANT_KEY:}
+      api-base: ${OM_API_BASE:https://api.orange.com}
 
 management:
   endpoints:

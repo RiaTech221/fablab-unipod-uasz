@@ -22,3 +22,13 @@ services:
         sync: false
       - key: APP_SEED_ENABLED
         value: "true"
+      - key: WAVE_API_KEY
+        sync: false
+      - key: WAVE_WEBHOOK_SECRET
+        sync: false
+      - key: OM_CLIENT_ID
+        sync: false
+      - key: OM_CLIENT_SECRET
+        sync: false
+      - key: OM_MERCHANT_KEY
+        sync: false

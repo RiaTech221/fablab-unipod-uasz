@@ -236,4 +236,55 @@ class FabLearnIntegrationTest {
                         ))))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void waveAndOrangeMoneyCheckoutLifecycleUnlocksCourse() throws Exception {
+        // Providers status endpoint is public
+        mockMvc.perform(get("/api/payments/providers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.wave.mode", is("SANDBOX")))
+                .andExpect(jsonPath("$.orange_money.mode", is("SANDBOX")));
+
+        String regJson = mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Acheteur Wave",
+                                "email", "wave.buyer@uasz.sn",
+                                "password", "wavePass123",
+                                "role", "student"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String token = objectMapper.readTree(regJson).get("token").asText();
+
+        // 1. Initiate Wave checkout -> PENDING transaction
+        String checkoutJson = mockMvc.perform(post("/api/payments/checkout")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "provider", "WAVE",
+                                "itemType", "COURSE",
+                                "itemId", 3
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status", is("PENDING")))
+                .andExpect(jsonPath("$.client_reference", startsWith("WV-")))
+                .andReturn().getResponse().getContentAsString();
+        String ref = objectMapper.readTree(checkoutJson).get("client_reference").asText();
+
+        // Course is still locked before confirmation
+        mockMvc.perform(get("/api/courses/3").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasAccess", is(false)));
+
+        // 2. Confirm sandbox transaction -> COMPLETED + course unlocked
+        mockMvc.perform(post("/api/payments/sandbox/" + ref + "/confirm")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("COMPLETED")));
+
+        mockMvc.perform(get("/api/courses/3").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasAccess", is(true)));
+    }
 }

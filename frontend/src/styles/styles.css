@@ -5448,3 +5448,145 @@ body.in-fullscreen-view .auth-split-card {
     position: static;
   }
 }
+
+/* ===== MODAL CHECKOUT WAVE & ORANGE MONEY ===== */
+.pay-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 33, 21, 0.56);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.pay-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 28px 64px -18px rgba(6, 51, 32, 0.42);
+  border: 1px solid #d7e6de;
+}
+
+.pay-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #063320;
+  color: #ffffff;
+}
+
+.pay-modal-card.is-wave .pay-modal-head {
+  background: linear-gradient(120deg, #063320 0%, #0f6b3a 60%, #1da1f2 100%);
+}
+
+.pay-modal-card.is-om .pay-modal-head {
+  background: linear-gradient(120deg, #063320 0%, #09402b 58%, #f97316 100%);
+}
+
+.pay-provider-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+}
+
+.pay-provider-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7cc22e;
+}
+
+.pay-mode-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.pay-modal-summary {
+  padding: 18px 20px 14px;
+  text-align: center;
+  border-bottom: 1px solid #e6f2eb;
+  background: #f8fcfa;
+}
+
+.pay-modal-summary small {
+  display: block;
+  font-size: 13px;
+  color: #466356;
+  margin-bottom: 4px;
+}
+
+.pay-modal-amount {
+  font-size: 28px;
+  font-weight: 800;
+  color: #063320;
+  letter-spacing: -0.02em;
+}
+
+.pay-modal-ref {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #09402b;
+  background: #e4f5eb;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pay-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wave-qr-box,
+.om-phone-box {
+  text-align: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f4faf6;
+  border: 1px solid #d7e6de;
+}
+
+.wave-qr-box p,
+.om-phone-box p {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #466356;
+  line-height: 1.45;
+}
+
+.om-phone-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #063320;
+}
+
+.om-phone-box input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #b9d9c7;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.pay-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}

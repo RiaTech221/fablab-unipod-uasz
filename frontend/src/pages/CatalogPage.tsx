@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { CategoryVisual } from '../components/Icons';
+import { CheckoutSession, PaymentCheckoutModal } from '../components/PaymentCheckoutModal';
 import { VideoTutorialPlayer } from '../components/VideoTutorialPlayer';
 import { useApp } from '../context/AppContext';
 import type { Course, CourseDetailResponse } from '../types';
@@ -21,8 +22,9 @@ export const CatalogPage: React.FC = () => {
   const [selectedDetail, setSelectedDetail] = useState<CourseDetailResponse | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
   const [loadingCourseId, setLoadingCourseId] = useState<number | null>(null);
-  const [payMethod, setPayMethod] = useState('Wave');
+  const [payMethod, setPayMethod] = useState<'WAVE' | 'ORANGE_MONEY'>('WAVE');
   const [enrolling, setEnrolling] = useState(false);
+  const [checkoutSession, setCheckoutSession] = useState<CheckoutSession | null>(null);
 
   const loadCourses = async () => {
     try {
@@ -64,12 +66,18 @@ export const CatalogPage: React.FC = () => {
     }
     setEnrolling(true);
     try {
-      await apiRequest(`/api/courses/${courseId}/enroll`, {
+      const res = await apiRequest<CheckoutSession & { alreadyUnlocked?: boolean }>('/api/payments/checkout', {
         method: 'POST',
-        body: JSON.stringify({ paymentMethod: payMethod }),
+        body: JSON.stringify({ provider: payMethod, itemType: 'COURSE', itemId: courseId }),
       });
-      showToast('Inscription validée ! Vidéos et tutoriel PDF débloqués.');
-      await openCourse(courseId);
+      if (res.alreadyUnlocked || res.status === 'COMPLETED') {
+        showToast('Accès complet débloqué !');
+        await openCourse(courseId);
+      } else if (res.mode === 'LIVE' && res.launch_url) {
+        window.location.href = res.launch_url;
+      } else {
+        setCheckoutSession(res);
+      }
     } catch (e: any) {
       showToast(e.message, 'err');
     } finally {
@@ -212,11 +220,10 @@ export const CatalogPage: React.FC = () => {
                       Moyen de paiement
                       <select
                         value={payMethod}
-                        onChange={(e) => setPayMethod(e.target.value)}
+                        onChange={(e) => setPayMethod(e.target.value as 'WAVE' | 'ORANGE_MONEY')}
                       >
-                        <option value="Wave">Wave Sénégal</option>
-                        <option value="Orange Money">Orange Money</option>
-                        <option value="Carte Bancaire">Carte Bancaire</option>
+                        <option value="WAVE">Wave Sénégal</option>
+                        <option value="ORANGE_MONEY">Orange Money Sénégal</option>
                       </select>
                     </label>
 
@@ -227,7 +234,9 @@ export const CatalogPage: React.FC = () => {
                       disabled={enrolling}
                       onClick={() => handleEnroll(course.id)}
                     >
-                      {enrolling ? 'Validation en cours...' : `S'inscrire · ${formatFcfa(course.price)}`}
+                      {enrolling
+                        ? 'Initialisation...'
+                        : `Payer avec ${payMethod === 'WAVE' ? 'Wave' : 'Orange Money'} · ${formatFcfa(course.price)}`}
                     </button>
 
                     <button
@@ -287,6 +296,12 @@ export const CatalogPage: React.FC = () => {
             </div>
           </aside>
         </div>
+
+        <PaymentCheckoutModal
+          session={checkoutSession}
+          onClose={() => setCheckoutSession(null)}
+          onCompleted={() => openCourse(course.id)}
+        />
       </section>
     );
   }

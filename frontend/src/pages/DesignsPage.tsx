@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
 import { MakerCaseGenerator } from '../components/MakerCaseGenerator';
+import { CheckoutSession, PaymentCheckoutModal } from '../components/PaymentCheckoutModal';
 import { useApp } from '../context/AppContext';
 import type { Design } from '../types';
 
@@ -11,6 +12,7 @@ export const DesignsPage: React.FC = () => {
   const [designs, setDesigns] = useState<Design[]>([]);
   const [search, setSearch] = useState('');
   const [machine, setMachine] = useState('Toutes');
+  const [checkoutSession, setCheckoutSession] = useState<CheckoutSession | null>(null);
 
   const loadDesigns = async () => {
     try {
@@ -35,12 +37,18 @@ export const DesignsPage: React.FC = () => {
       return;
     }
     try {
-      await apiRequest(`/api/designs/${d.id}/buy`, {
+      const res = await apiRequest<CheckoutSession & { alreadyUnlocked?: boolean }>('/api/payments/checkout', {
         method: 'POST',
-        body: JSON.stringify({ paymentMethod: 'Wave' }),
+        body: JSON.stringify({ provider: 'WAVE', itemType: 'DESIGN', itemId: d.id }),
       });
-      showToast(`Fichier « ${d.title} » débloqué.`);
-      await loadDesigns();
+      if (res.alreadyUnlocked || res.status === 'COMPLETED') {
+        showToast(`Fichier « ${d.title} » débloqué.`);
+        await loadDesigns();
+      } else if (res.mode === 'LIVE' && res.launch_url) {
+        window.location.href = res.launch_url;
+      } else {
+        setCheckoutSession(res);
+      }
     } catch (e: any) {
       showToast(e.message, 'err');
     }
@@ -134,6 +142,12 @@ export const DesignsPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <PaymentCheckoutModal
+        session={checkoutSession}
+        onClose={() => setCheckoutSession(null)}
+        onCompleted={loadDesigns}
+      />
     </section>
   );
 };
