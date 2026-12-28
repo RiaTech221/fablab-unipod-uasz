@@ -3187,3 +3187,91 @@ body.in-fullscreen-view .auth-split-card {
     text-align: left;
   }
 }
+
+
+/* Page Login Plein Écran + Vague Serpentine Organique */
+.auth-fullscreen {
+  padding: 0 !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  display: block !important;
+}
+
+.auth-split-fullscreen {
+  max-width: none !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: grid !important;
+  grid-template-columns: 1.08fr 1fr !important;
+}
+
+.auth-split-fullscreen .auth-visual-side {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 48px 110px 48px 64px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 100vh;
+}
+
+.auth-split-fullscreen .auth-visual-content {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+}
+
+.auth-split-fullscreen .auth-visual-content h2 {
+  font-size: clamp(30px, 3.2vw, 42px) !important;
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+
+.auth-split-fullscreen .auth-back-btn,
+.auth-split-fullscreen .auth-visual-foot {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-split-fullscreen .auth-wave {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  height: 100%;
+  width: 130px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.auth-split-fullscreen .auth-form-side {
+  background: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 48px 56px !important;
+}
+
+.auth-form-inner {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (max-width: 900px) {
+  .auth-split-fullscreen {
+    grid-template-columns: 1fr !important;
+  }
+  .auth-split-fullscreen .auth-visual-side {
+    min-height: auto;
+    padding: 32px 24px !important;
+  }
+  .auth-split-fullscreen .auth-wave {
+    display: none;
+  }
+  .auth-split-fullscreen .auth-form-side {
+    padding: 32px 24px !important;
+  }
+}
