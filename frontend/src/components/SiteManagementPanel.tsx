@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
 import { useApp } from '../context/AppContext';
-import { DEFAULT_SITE_CONTENT, type SiteContent } from '../utils/siteContent';
+import { type SiteContent } from '../utils/siteContent';
 
 type SiteSubTab = 'banner' | 'about' | 'pillars' | 'team' | 'hours';
 
@@ -46,27 +46,10 @@ export const SiteManagementPanel: React.FC = () => {
     }
   };
 
-  const handleReset = () => {
-    setDraft(DEFAULT_SITE_CONTENT);
-    showToast('Valeurs par défaut restaurées (cliquez sur Enregistrer).');
-  };
-
   return (
     <div className="fade-up" style={{ display: 'grid', gap: 20 }}>
-      {/* Barre d'onglets UASZ épurée + actions */}
-      <div className="panel" style={{ padding: '18px 22px' }}>
-        <div className="chart-head" style={{ marginBottom: 16 }}>
-          <h3 style={{ margin: 0 }}>Vitrine UniPod × UASZ</h3>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-outline btn-sm" onClick={handleReset}>
-              Réinitialiser
-            </button>
-            <button type="button" className="btn btn-violet btn-sm" disabled={saving} onClick={() => handleSave()}>
-              {saving ? 'Enregistrement...' : 'Enregistrer'}
-            </button>
-          </div>
-        </div>
-
+      {/* Barre d'onglets UASZ ultra-épurée (zéro bouton redondant en haut) */}
+      <div className="panel" style={{ padding: '14px 18px' }}>
         <div className="parc-subtabs" style={{ marginBottom: 0 }}>
           <button type="button" className={`parc-subtab ${subTab === 'banner' ? 'active' : ''}`} onClick={() => setSubTab('banner')}>
             Bannière
@@ -350,6 +333,13 @@ export const SiteManagementPanel: React.FC = () => {
           </label>
         </form>
       )}
+
+      {/* Un seul bouton Enregistrer en bas à droite */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button type="button" className="btn btn-violet" disabled={saving} onClick={() => handleSave()}>
+          {saving ? 'Enregistrement...' : 'Enregistrer'}
+        </button>
+      </div>
     </div>
   );
 };

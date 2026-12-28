@@ -10,7 +10,7 @@ type AdminTab = 'overview' | 'parc' | 'users' | 'catalog' | 'operations' | 'fina
 type ParcSubTab = 'machines' | 'plans' | 'logs' | 'anomalies' | 'reports';
 
 export const AdminDashboard: React.FC = () => {
-  const { user, setView, logout, showToast } = useApp();
+  const { user, setView, logout, showToast, refreshSiteContent } = useApp();
   const [tab, setTabState] = useState<AdminTab>(
     () => (localStorage.getItem('fablearn_admin_tab') as AdminTab) || 'overview'
   );
@@ -393,7 +393,10 @@ export const AdminDashboard: React.FC = () => {
               <button
                 type="button"
                 className={`topbar-icon-btn ${loading ? 'is-spinning' : ''}`}
-                onClick={load}
+                onClick={() => {
+                  load();
+                  refreshSiteContent();
+                }}
                 disabled={loading}
                 aria-label="Actualiser les données"
                 title="Actualiser"
