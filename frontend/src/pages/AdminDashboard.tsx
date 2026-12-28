@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
-import { DualBrandLogos } from '../components/Icons';
+import { DualBrandLogos, SidebarIcon } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { ProfileView } from '../components/ProfileView';
 import { useApp } from '../context/AppContext';
@@ -303,14 +303,18 @@ export const AdminDashboard: React.FC = () => {
                 className={`admin-side-btn ${tab === item.id ? 'active' : ''}`}
                 onClick={() => setTab(item.id)}
               >
-                <span>{item.label}</span>
+                <span className="side-btn-left">
+                  <SidebarIcon name={item.id} />
+                  <span>{item.label}</span>
+                </span>
                 {item.badge !== undefined && <em className="side-badge">{item.badge}</em>}
               </button>
             ))}
           </nav>
           <div className="admin-side-foot">
-            <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%' }} onClick={() => setView('home')}>
-              ← Voir la vitrine
+            <button type="button" className="side-vitrine-btn" onClick={() => setView('home')}>
+              <SidebarIcon name="home" />
+              <span>Retour à la vitrine</span>
             </button>
           </div>
         </aside>

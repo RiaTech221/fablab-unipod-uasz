@@ -4168,3 +4168,97 @@ body.in-fullscreen-view .auth-split-card {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Sidebar Premium UASZ — Sans traits blancs rigides, icônes SVG & glassmorphism */
+.admin-shell-fixed .admin-sidebar {
+  background: linear-gradient(180deg, #052919 0%, #073823 62%, #0a462b 100%) !important;
+  padding: 22px 14px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.admin-side-brand {
+  border-bottom: none !important;
+  padding: 6px 10px 24px !important;
+  margin-bottom: 4px !important;
+}
+
+.admin-side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.admin-side-btn {
+  position: relative;
+  padding: 11px 14px !important;
+  border-radius: 11px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+
+.side-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.side-btn-left svg {
+  opacity: 0.78;
+  flex-shrink: 0;
+  transition: opacity 0.18s ease;
+}
+
+.admin-side-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.admin-side-btn:hover svg {
+  opacity: 1;
+}
+
+.admin-side-btn.active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: inset 3px 0 0 #7cc22e !important;
+}
+
+.admin-side-btn.active svg {
+  color: #86efac;
+  opacity: 1;
+}
+
+.admin-side-foot {
+  border-top: none !important;
+  padding: 16px 2px 0 !important;
+  margin-top: auto !important;
+}
+
+.side-vitrine-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.side-vitrine-btn:hover {
+  background: rgba(124, 194, 46, 0.22);
+  color: #ffffff;
+  transform: translateY(-1px);
+}

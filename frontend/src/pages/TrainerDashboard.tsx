@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
-import { DualBrandLogos } from '../components/Icons';
+import { DualBrandLogos, SidebarIcon } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { ProfileView } from '../components/ProfileView';
 import { useApp } from '../context/AppContext';
@@ -88,14 +88,17 @@ export const TrainerDashboard: React.FC = () => {
             <DualBrandLogos dark compact />
           </div>
           <nav className="admin-side-nav">
-            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>Vue d&apos;ensemble</button>
-            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}>Mes Formations</button>
-            <button type="button" className={`admin-side-btn ${tab === 'designs' ? 'active' : ''}`} onClick={() => setTab('designs')}>Mes Designs</button>
-            <button type="button" className={`admin-side-btn ${tab === 'services' ? 'active' : ''}`} onClick={() => setTab('services')}>Services</button>
-            <button type="button" className={`admin-side-btn ${tab === 'sales' ? 'active' : ''}`} onClick={() => setTab('sales')}>Ventes &amp; Revenus</button>
+            <button type="button" className={`admin-side-btn ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}><span className="side-btn-left"><SidebarIcon name="overview" /><span>Vue d&apos;ensemble</span></span></button>
+            <button type="button" className={`admin-side-btn ${tab === 'courses' ? 'active' : ''}`} onClick={() => setTab('courses')}><span className="side-btn-left"><SidebarIcon name="courses" /><span>Mes Formations</span></span></button>
+            <button type="button" className={`admin-side-btn ${tab === 'designs' ? 'active' : ''}`} onClick={() => setTab('designs')}><span className="side-btn-left"><SidebarIcon name="designs" /><span>Mes Designs</span></span></button>
+            <button type="button" className={`admin-side-btn ${tab === 'services' ? 'active' : ''}`} onClick={() => setTab('services')}><span className="side-btn-left"><SidebarIcon name="services" /><span>Services</span></span></button>
+            <button type="button" className={`admin-side-btn ${tab === 'sales' ? 'active' : ''}`} onClick={() => setTab('sales')}><span className="side-btn-left"><SidebarIcon name="sales" /><span>Ventes &amp; Revenus</span></span></button>
           </nav>
           <div className="admin-side-foot">
-            <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%' }} onClick={() => setView('catalog')}>← Voir la vitrine</button>
+            <button type="button" className="side-vitrine-btn" onClick={() => setView('home')}>
+              <SidebarIcon name="home" />
+              <span>Retour à la vitrine</span>
+            </button>
           </div>
         </aside>
 
