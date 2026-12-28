@@ -198,4 +198,42 @@ class FabLearnIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok", is(true)));
     }
+
+    @Test
+    void securityHardeningGuardsAndHeadersWork() throws Exception {
+        // Unauthenticated access to protected endpoints returns 401 JSON + security headers
+        mockMvc.perform(get("/api/admin/overview"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(jsonPath("$.error", not(emptyOrNullString())));
+
+        // Student cannot access trainer dashboard (403)
+        String studentToken = loginAs("apprenant@fablab.com", "demo1234");
+        mockMvc.perform(get("/api/trainer/dashboard").header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isForbidden());
+
+        // Registration cannot escalate role to admin
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Tentative Escalade",
+                                "email", "escalade.test@uasz.sn",
+                                "password", "securePass123",
+                                "role", "admin"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role", is("student")));
+
+        // Weak password rejected on register
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Court",
+                                "email", "court.test@uasz.sn",
+                                "password", "123",
+                                "role", "student"
+                        ))))
+                .andExpect(status().isBadRequest());
+    }
 }

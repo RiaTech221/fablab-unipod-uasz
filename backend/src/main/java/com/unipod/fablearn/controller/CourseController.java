@@ -133,7 +133,7 @@ public class CourseController {
             l.setPosition(idx++);
             l.setTitle(nonEmpty(str(lMap.get("title")), "Leçon " + (idx - 1)));
             l.setContent(str(lMap.get("content")).trim());
-            l.setVideoUrl(str(lMap.get("video_url")).trim());
+            l.setVideoUrl(sanitizeUrl(str(lMap.get("video_url")).trim()));
             l.setFreePreview(Boolean.TRUE.equals(lMap.get("is_free_preview")));
             lessonRepo.save(l);
         }
@@ -305,6 +305,11 @@ public class CourseController {
 
     private static String str(Object o) { return o == null ? "" : String.valueOf(o); }
     private static String nonEmpty(String v, String fallback) { return v.trim().isEmpty() ? fallback : v.trim(); }
+    private static String sanitizeUrl(String url) {
+        if (url == null || url.isEmpty()) return "";
+        String lower = url.toLowerCase();
+        return (lower.startsWith("https://") || lower.startsWith("http://")) ? url : "";
+    }
     private static int toInt(Object o, int fallback) {
         try { return o == null ? fallback : Integer.parseInt(String.valueOf(o)); } catch (Exception e) { return fallback; }
     }

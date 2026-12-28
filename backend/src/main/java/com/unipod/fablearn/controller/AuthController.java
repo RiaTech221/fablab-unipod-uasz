@@ -27,6 +27,9 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
+    private static final java.util.regex.Pattern EMAIL_PATTERN =
+            java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
+
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(@RequestBody Map<String, Object> body) {
         String name = str(body.get("name")).trim();
@@ -35,8 +38,17 @@ public class AuthController {
         String role = "trainer".equals(str(body.get("role"))) ? "trainer" : "student";
         String bio = str(body.get("bio")).trim();
 
-        if (name.isEmpty() || email.isEmpty() || password.length() < 4) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Nom, email et mot de passe (min 4 caractères) requis.");
+        if (name.isEmpty() || name.length() > 120) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Nom valide requis (max 120 caractères).");
+        }
+        if (email.isEmpty() || email.length() > 160 || !EMAIL_PATTERN.matcher(email).matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Adresse email invalide.");
+        }
+        if (password.length() < 6 || password.length() > 128) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le mot de passe doit contenir au moins 6 caractères.");
+        }
+        if (bio.length() > 1000) {
+            bio = bio.substring(0, 1000);
         }
         if (userRepo.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet email.");

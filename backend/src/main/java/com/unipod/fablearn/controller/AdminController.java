@@ -195,7 +195,13 @@ public class AdminController {
         requireAdmin(admin);
         User target = userRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Utilisateur introuvable."));
         if (b.containsKey("name") && !str(b.get("name")).trim().isEmpty()) target.setName(str(b.get("name")).trim());
-        if (b.containsKey("email") && !str(b.get("email")).trim().isEmpty()) target.setEmail(str(b.get("email")).trim().toLowerCase());
+        if (b.containsKey("email") && !str(b.get("email")).trim().isEmpty()) {
+            String newEmail = str(b.get("email")).trim().toLowerCase();
+            if (!newEmail.equalsIgnoreCase(target.getEmail()) && userRepo.existsByEmailIgnoreCase(newEmail)) {
+                throw new ApiException(HttpStatus.CONFLICT, "Cet email est déjà utilisé par un autre compte.");
+            }
+            target.setEmail(newEmail);
+        }
         if (b.containsKey("role") && List.of("student", "trainer", "admin").contains(str(b.get("role")))) target.setRole(str(b.get("role")));
         if (b.containsKey("bio")) target.setBio(str(b.get("bio")).trim());
         userRepo.save(target);

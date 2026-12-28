@@ -207,8 +207,11 @@ public class DesignController {
             throw new ApiException(HttpStatus.FORBIDDEN, "Veuillez acheter ce modèle avant de le télécharger.");
         }
 
+        String safeFilename = nonEmpty(d.getDownloadFilename(), "modele-uasz.svg")
+                .replaceAll("[^a-zA-Z0-9._-]", "-");
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + d.getDownloadFilename() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeFilename + "\"")
+                .header("X-Content-Type-Options", "nosniff")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(d.getDownloadContent().getBytes(StandardCharsets.UTF_8));
     }
