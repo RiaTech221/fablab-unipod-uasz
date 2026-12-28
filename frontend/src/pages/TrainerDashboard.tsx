@@ -10,6 +10,7 @@ type TrainerTab = 'overview' | 'courses' | 'designs' | 'services' | 'sales' | 'p
 interface DraftLesson {
   title: string;
   content: string;
+  video_url: string;
   is_free_preview: boolean;
 }
 
@@ -44,7 +45,7 @@ export const TrainerDashboard: React.FC = () => {
   const [coursePrice, setCoursePrice] = useState(1500);
   const [courseSummary, setCourseSummary] = useState('');
   const [lessons, setLessons] = useState<DraftLesson[]>([
-    { title: 'Introduction & prise en main', content: '', is_free_preview: true },
+    { title: 'Introduction & prise en main', content: '', video_url: '', is_free_preview: true },
   ]);
 
   // Design form
@@ -122,6 +123,7 @@ export const TrainerDashboard: React.FC = () => {
             lessons: lessons.map((l) => ({
               title: l.title || 'Chapitre',
               content: l.content || courseSummary,
+              video_url: l.video_url.trim(),
               is_free_preview: l.is_free_preview,
             })),
           }),
@@ -131,7 +133,7 @@ export const TrainerDashboard: React.FC = () => {
       setEditingCourseId(null);
       setCourseTitle('');
       setCourseSummary('');
-      setLessons([{ title: 'Introduction & prise en main', content: '', is_free_preview: true }]);
+      setLessons([{ title: 'Introduction & prise en main', content: '', video_url: '', is_free_preview: true }]);
       setShowNewCourse(false);
       await load();
     } catch (err: any) {
@@ -534,7 +536,7 @@ export const TrainerDashboard: React.FC = () => {
                               <button
                                 type="button"
                                 className="btn btn-outline btn-sm"
-                                onClick={() => setLessons([...lessons, { title: `Leçon ${lessons.length + 1}`, content: '', is_free_preview: false }])}
+                                onClick={() => setLessons([...lessons, { title: `Leçon ${lessons.length + 1}`, content: '', video_url: '', is_free_preview: false }])}
                               >
                                 + Ajouter une leçon
                               </button>
@@ -565,6 +567,12 @@ export const TrainerDashboard: React.FC = () => {
                                     )}
                                   </div>
                                 </div>
+                                <input
+                                  type="url"
+                                  placeholder="Lien vidéo YouTube ou MP4 (optionnel, ex: https://youtu.be/...)"
+                                  value={l.video_url}
+                                  onChange={(e) => setLessons(lessons.map((x, i) => (i === idx ? { ...x, video_url: e.target.value } : x)))}
+                                />
                                 <textarea
                                   rows={2}
                                   placeholder="Contenu pédagogique du chapitre..."

@@ -3,8 +3,10 @@ import { apiRequest, downloadProtectedFile, formatFcfa } from '../api/client';
 import { CategoryVisual, DualBrandLogos, SidebarIcon } from '../components/Icons';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { ProfileView } from '../components/ProfileView';
+import { VideoTutorialPlayer } from '../components/VideoTutorialPlayer';
 import { useApp } from '../context/AppContext';
 import type { CourseDetailResponse } from '../types';
+import { downloadCoursePdf } from '../utils/pdfExport';
 
 type StudentTab = 'overview' | 'courses' | 'designs' | 'bookings' | 'profile';
 
@@ -289,9 +291,21 @@ export const StudentDashboard: React.FC = () => {
                             <span className="badge">{activeCourse.course.category}</span>
                             <h3 style={{ marginTop: 8 }}>{activeCourse.course.title}</h3>
                           </div>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveCourse(null)}>
-                            Fermer le lecteur
-                          </button>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              className="btn btn-violet btn-sm"
+                              onClick={() => {
+                                downloadCoursePdf(activeCourse.course, activeCourse.lessons);
+                                showToast('Guide PDF téléchargé.');
+                              }}
+                            >
+                              ↓ Tutoriel PDF
+                            </button>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveCourse(null)}>
+                              Fermer le lecteur
+                            </button>
+                          </div>
                         </div>
                         <div className="lesson-list">
                           {activeCourse.lessons.map((l) => {
@@ -309,7 +323,14 @@ export const StudentDashboard: React.FC = () => {
                                   </button>
                                 </div>
                                 <div className="lesson-collapse">
-                                  <div className="lesson-body">{l.content}</div>
+                                  <div className="lesson-body">
+                                    <p style={{ margin: '0 0 12px' }}>{l.content}</p>
+                                    <VideoTutorialPlayer
+                                      videoUrl={l.video_url}
+                                      category={activeCourse.course.category}
+                                      lessonTitle={l.title}
+                                    />
+                                  </div>
                                 </div>
                               </div>
                             );

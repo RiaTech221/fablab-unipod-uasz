@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, formatFcfa } from '../api/client';
 import { CategoryVisual } from '../components/Icons';
+import { VideoTutorialPlayer } from '../components/VideoTutorialPlayer';
 import { useApp } from '../context/AppContext';
 import type { Course, CourseDetailResponse } from '../types';
+import { downloadCoursePdf } from '../utils/pdfExport';
 
 const JOURNEY = [
   { num: '01', title: 'Se former', sub: 'Modules vidéo & pratiques' },
@@ -196,9 +198,21 @@ export const CatalogPage: React.FC = () => {
                     {selectedDetail.course.trainer_name} · <strong>{formatFcfa(selectedDetail.course.price)}</strong>
                   </p>
                 </div>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelectedDetail(null)}>
-                  Fermer
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-violet btn-sm"
+                    onClick={() => {
+                      downloadCoursePdf(selectedDetail.course, selectedDetail.lessons);
+                      showToast('Tutoriel PDF téléchargé.');
+                    }}
+                  >
+                    ↓ Tutoriel PDF
+                  </button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelectedDetail(null)}>
+                    Fermer
+                  </button>
+                </div>
               </div>
 
               {!selectedDetail.hasAccess ? (
@@ -223,7 +237,7 @@ export const CatalogPage: React.FC = () => {
                 </div>
               ) : (
                 <div style={{ padding: '10px 14px', background: '#e6f5ec', color: '#063320', borderRadius: 8, margin: '12px 0', fontWeight: 600 }}>
-                  Accès complet actif
+                  Accès complet actif · Vidéos &amp; PDF débloqués
                 </div>
               )}
 
@@ -239,7 +253,18 @@ export const CatalogPage: React.FC = () => {
                     </div>
                     <div className="lesson-collapse">
                       <div className="lesson-body">
-                        {l.locked ? 'Inscrivez-vous pour accéder à ce chapitre.' : l.content}
+                        {l.locked ? (
+                          'Inscrivez-vous pour accéder à ce chapitre et sa vidéo.'
+                        ) : (
+                          <>
+                            <p style={{ margin: '0 0 12px' }}>{l.content}</p>
+                            <VideoTutorialPlayer
+                              videoUrl={l.video_url}
+                              category={selectedDetail.course.category}
+                              lessonTitle={l.title}
+                            />
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
