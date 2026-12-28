@@ -591,28 +591,25 @@ export const TrainerDashboard: React.FC = () => {
 
                     <div className="visual-courses-grid">
                       {dash.courses.map((c: any) => (
-                        <article key={c.id} className="visual-course-card">
-                          <CategoryVisual category={c.category} />
-                          <div className="vcc-body">
-                            <div className="vcc-meta">
-                              <span>{c.level} · {c.duration}</span>
-                              <span>{c.sales_count} vente(s)</span>
-                            </div>
-                            <h3>{c.title}</h3>
-                            <div className="vcc-foot">
-                              <div>
-                                <strong>{formatFcfa(c.price)}</strong>
-                                <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Revenu : {formatFcfa(c.revenue)}</div>
-                              </div>
-                              <div style={{ display: 'flex', gap: 6 }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditCourse(c)}>
+                        <article key={c.id} className="visual-course-card shein-card">
+                          <div className="shein-media">
+                            <CategoryVisual category={c.category} />
+                            <div className="shein-overlay">
+                              <span className="shein-meta-line">{c.level} · {c.duration} · {c.sales_count} vente(s)</span>
+                              <p className="shein-summary">Revenu généré : {formatFcfa(c.revenue)}</p>
+                              <div className="shein-actions">
+                                <button type="button" className="shein-btn-primary" onClick={() => startEditCourse(c)}>
                                   Modifier
                                 </button>
-                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteCourse(c.id)}>
+                                <button type="button" className="shein-btn-ghost" onClick={() => handleDeleteCourse(c.id)}>
                                   Supprimer
                                 </button>
                               </div>
                             </div>
+                          </div>
+                          <div className="vcc-body vcc-minimal">
+                            <h3>{c.title}</h3>
+                            <strong className="vcc-price">{formatFcfa(c.price)}</strong>
                           </div>
                         </article>
                       ))}
@@ -668,28 +665,25 @@ export const TrainerDashboard: React.FC = () => {
 
                     <div className="visual-courses-grid">
                       {dash.designs.map((d: any) => (
-                        <article key={d.id} className="visual-course-card">
-                          <CategoryVisual category={d.machine_type} />
-                          <div className="vcc-body">
-                            <div className="vcc-meta">
-                              <span>{d.file_format}</span>
-                              <span>{d.sales_count} vente(s)</span>
-                            </div>
-                            <h3>{d.title}</h3>
-                            <div className="vcc-foot">
-                              <div>
-                                <strong>{formatFcfa(d.price)}</strong>
-                                <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Revenu : {formatFcfa(d.revenue)}</div>
-                              </div>
-                              <div style={{ display: 'flex', gap: 6 }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditDesign(d)}>
+                        <article key={d.id} className="visual-course-card shein-card">
+                          <div className="shein-media">
+                            <CategoryVisual category={d.machine_type} />
+                            <div className="shein-overlay">
+                              <span className="shein-meta-line">{d.file_format} · {d.sales_count} vente(s)</span>
+                              <p className="shein-summary">Revenu généré : {formatFcfa(d.revenue)}</p>
+                              <div className="shein-actions">
+                                <button type="button" className="shein-btn-primary" onClick={() => startEditDesign(d)}>
                                   Modifier
                                 </button>
-                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteDesign(d.id)}>
+                                <button type="button" className="shein-btn-ghost" onClick={() => handleDeleteDesign(d.id)}>
                                   Supprimer
                                 </button>
                               </div>
                             </div>
+                          </div>
+                          <div className="vcc-body vcc-minimal">
+                            <h3>{d.title}</h3>
+                            <strong className="vcc-price">{formatFcfa(d.price)}</strong>
                           </div>
                         </article>
                       ))}
@@ -718,41 +712,33 @@ export const TrainerDashboard: React.FC = () => {
                       </form>
                     )}
 
-                    <div className="admin-table-wrap">
-                      <table className="admin-table">
-                        <thead>
-                          <tr><th>Prestation</th><th>Catégorie</th><th>Délai</th><th>Tarif</th><th>Statut</th><th>Actions</th></tr>
-                        </thead>
-                        <tbody>
-                          {dash.services.map((s: any) => (
-                            <tr key={s.id}>
-                              <td>
-                                <strong>{s.title}</strong>
-                                <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.description}</div>
-                              </td>
-                              <td><span className="badge">{s.category}</span></td>
-                              <td>{s.delay_text}</td>
-                              <td><strong>{formatFcfa(s.price)}</strong></td>
-                              <td>
-                                <span className={`status-pill ${s.active ? 'st-ok' : 'st-warn'}`}>
-                                  {s.active ? 'Actif' : 'En pause'}
-                                </span>
-                              </td>
-                              <td style={{ display: 'flex', gap: 6 }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditService(s)}>
-                                  Modifier
-                                </button>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleService(s.id)}>
-                                  {s.active ? 'Pause' : 'Activer'}
-                                </button>
-                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteService(s.id)}>
-                                  Supprimer
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="services-clean-grid">
+                      {dash.services.map((s: any) => (
+                        <article key={s.id} className="service-clean-card">
+                          <div className="service-clean-top">
+                            <span className={`status-pill ${s.active ? 'st-ok' : 'st-warn'}`}>
+                              {s.active ? 'Actif' : 'En pause'}
+                            </span>
+                            <strong className="vcc-price">{formatFcfa(s.price)}</strong>
+                          </div>
+                          <h4>{s.title}</h4>
+                          <div className="service-hover-drawer">
+                            <p>{s.description}</p>
+                            <span className="service-delay">{s.category} · Délai : {s.delay_text}</span>
+                            <div className="service-hover-actions">
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditService(s)}>
+                                Modifier
+                              </button>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleService(s.id)}>
+                                {s.active ? 'Pause' : 'Activer'}
+                              </button>
+                              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteService(s.id)}>
+                                Supprimer
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
                     </div>
                   </div>
                 )}
