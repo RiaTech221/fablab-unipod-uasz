@@ -1,5 +1,5 @@
 import React from 'react';
-import { CartDrawer, Footer, Navbar, ToastContainer, TopUtility } from './components/Layout';
+import { CartDrawer, Footer, Navbar, ToastContainer } from './components/Layout';
 import { AppProvider, useApp } from './context/AppContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboard } from './pages/AdminDashboard';
@@ -18,12 +18,7 @@ const AppShell: React.FC = () => {
 
   return (
     <>
-      {!isFullscreenWorkspace && (
-        <>
-          <TopUtility />
-          <Navbar />
-        </>
-      )}
+      {!isFullscreenWorkspace && <Navbar />}
 
       {view === 'catalog' && <CatalogPage />}
       {view === 'about' && <AboutPage />}

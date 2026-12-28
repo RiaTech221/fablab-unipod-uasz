@@ -4,45 +4,8 @@ import { useApp } from '../context/AppContext';
 import type { AppView } from '../types';
 import { DualBrandLogos } from './Icons';
 
-export const TopUtility: React.FC = () => {
-  const { user, setView, cart, setCartOpen, logout } = useApp();
-
-  return (
-    <div className="top-utility">
-      <div className="container top-utility-inner">
-        <span className="top-util-text">Université Assane Seck de Ziguinchor · UniPod</span>
-        <div className="top-util-right">
-          <button type="button" className="top-util-link" onClick={() => setCartOpen(true)}>
-            Panier ({cart.length})
-          </button>
-          {user ? (
-            <>
-              <button
-                type="button"
-                className="top-util-link"
-                onClick={() =>
-                  setView(user.role === 'admin' ? 'admin' : user.role === 'trainer' ? 'trainer' : 'my-courses')
-                }
-              >
-                {user.name}
-              </button>
-              <button type="button" className="top-util-link" onClick={logout}>
-                Déconnexion
-              </button>
-            </>
-          ) : (
-            <button type="button" className="top-util-link top-util-cta" onClick={() => setView('auth')}>
-              Connexion
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export const Navbar: React.FC = () => {
-  const { user, view, setView } = useApp();
+  const { user, view, setView, cart, setCartOpen } = useApp();
 
   const items: { id: AppView; label: string }[] = [
     { id: 'catalog', label: 'Formations' },
@@ -98,6 +61,11 @@ export const Navbar: React.FC = () => {
               Admin
             </button>
           )}
+          {cart.length > 0 && (
+            <button type="button" className="nav-btn nav-cart-pill" onClick={() => setCartOpen(true)}>
+              Panier ({cart.length})
+            </button>
+          )}
         </nav>
       </div>
     </header>
@@ -105,35 +73,47 @@ export const Navbar: React.FC = () => {
 };
 
 export const Footer: React.FC = () => {
-  const { setView } = useApp();
+  const { user, setView, logout } = useApp();
   return (
     <footer className="fab-footer">
       <div className="fab-footer-top">
-        <div className="container footer-clean-grid">
+        <div className="container footer-minimal-grid">
           <div>
             <DualBrandLogos />
             <p className="footer-tagline">
               L&apos;Excellence, ma référence · BP 523, Ziguinchor, Sénégal.
             </p>
           </div>
-          <div>
+          <div className="footer-hours">
             <h4>Horaires</h4>
-            <p>Lun – Jeu : 8h30 – 18h30<br />Ven : 8h30 – 18h · Sam : 9h – 14h</p>
-          </div>
-          <div>
-            <h4>Accès rapide</h4>
-            <div className="footer-quick-links">
-              <button type="button" onClick={() => setView('catalog')}>Formations</button>
-              <button type="button" onClick={() => setView('designs')}>Designs</button>
-              <button type="button" onClick={() => setView('machines')}>Machines</button>
-              <button type="button" onClick={() => setView('contact')}>Contact</button>
-            </div>
+            <p>Lun – Jeu : 8h30 – 18h30 · Ven : 8h30 – 18h · Sam : 9h – 14h</p>
           </div>
         </div>
       </div>
       <div className="container fab-footer-bottom">
         <span>© 2026 UniPod × Université Assane Seck de Ziguinchor</span>
-        <span>FabLab &amp; Prototypage Numérique</span>
+        <div className="footer-auth-actions">
+          {user ? (
+            <>
+              <button
+                type="button"
+                className="footer-login-btn"
+                onClick={() =>
+                  setView(user.role === 'admin' ? 'admin' : user.role === 'trainer' ? 'trainer' : 'my-courses')
+                }
+              >
+                {user.name}
+              </button>
+              <button type="button" className="footer-logout-link" onClick={logout}>
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <button type="button" className="footer-login-btn" onClick={() => setView('auth')}>
+              Connexion
+            </button>
+          )}
+        </div>
       </div>
     </footer>
   );

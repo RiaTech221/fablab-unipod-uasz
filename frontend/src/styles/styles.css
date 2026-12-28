@@ -3113,3 +3113,77 @@ body.in-fullscreen-view .auth-split-card {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Footer minimaliste & Connexion en bas */
+.footer-minimal-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.footer-hours {
+  text-align: right;
+}
+
+.footer-hours h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #09402b;
+}
+
+.footer-hours p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-login-btn {
+  background: #09402b;
+  color: #ffffff;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.footer-login-btn:hover {
+  background: #138a55;
+  transform: translateY(-1px);
+}
+
+.footer-logout-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer-logout-link:hover {
+  color: #09402b;
+}
+
+.nav-cart-pill {
+  background: #e6f5ec !important;
+  color: #09402b !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 720px) {
+  .footer-hours {
+    text-align: left;
+  }
+}
