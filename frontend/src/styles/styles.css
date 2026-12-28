@@ -2279,9 +2279,10 @@ body.in-admin-shell .admin-shell {
 }
 .parc-subtab:hover { border-color: var(--violet); color: var(--violet); }
 .parc-subtab.active {
-  background: linear-gradient(115deg, #f9cb8f 0%, #f7d6a8 38%, #f2d5e8 75%, #edd5f2 100%);
-  color: var(--text);
-  border-color: transparent;
+  background: linear-gradient(125deg, #063320, #0f6b3a) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 18px -8px rgba(6, 51, 32, 0.45);
 }
 
 .report-card {
