@@ -4,14 +4,30 @@ interface VideoTutorialPlayerProps {
   videoUrl?: string | null;
   category?: string;
   lessonTitle?: string;
+  lessonPosition?: number;
 }
 
-const DEFAULT_YOUTUBE_BY_CATEGORY: Record<string, string> = {
-  'Impression 3D': 'https://www.youtube.com/watch?v=2vN5tN8hL4U',
-  'Découpe Laser': 'https://www.youtube.com/watch?v=1bG4W6s1l4Y',
-  'Fraiseuse CNC': 'https://www.youtube.com/watch?v=0A0k8x1zK2s',
-  'Électronique': 'https://www.youtube.com/watch?v=fJWR7dBuc18',
-  'Conception & Modélisation': 'https://www.youtube.com/watch?v=d3qGQ2utl2A',
+const DEFAULT_YOUTUBE_BY_CATEGORY: Record<string, string[]> = {
+  'Impression 3D': [
+    'https://www.youtube.com/watch?v=pQw6Y1bOWiU',
+    'https://www.youtube.com/watch?v=ENDCemxyA1o',
+  ],
+  'Découpe Laser': [
+    'https://www.youtube.com/watch?v=1v60MXHys1M',
+    'https://www.youtube.com/watch?v=FTPBRzJ9Ulg',
+  ],
+  'Fraiseuse CNC': [
+    'https://www.youtube.com/watch?v=pCepjX1hAKM',
+    'https://www.youtube.com/watch?v=zXAneIn27Fs',
+  ],
+  'Électronique': [
+    'https://www.youtube.com/watch?v=zu1lZvzSx58',
+    'https://www.youtube.com/watch?v=ikwBLy8RLMw',
+  ],
+  'Conception & Modélisation': [
+    'https://www.youtube.com/watch?v=VbAhkESCRFM',
+    'https://www.youtube.com/watch?v=rBz988uf8Vw',
+  ],
 };
 
 export function extractYouTubeId(url: string): string | null {
@@ -28,20 +44,26 @@ export function extractYouTubeId(url: string): string | null {
   return null;
 }
 
-export function resolveTutorialUrl(videoUrl?: string | null, category?: string): string {
+export function resolveTutorialUrl(
+  videoUrl?: string | null,
+  category?: string,
+  lessonPosition = 1
+): string {
   if (videoUrl && videoUrl.trim()) return videoUrl.trim();
-  if (category && DEFAULT_YOUTUBE_BY_CATEGORY[category]) {
-    return DEFAULT_YOUTUBE_BY_CATEGORY[category];
-  }
-  return DEFAULT_YOUTUBE_BY_CATEGORY['Impression 3D'];
+  const list =
+    (category && DEFAULT_YOUTUBE_BY_CATEGORY[category]) ||
+    DEFAULT_YOUTUBE_BY_CATEGORY['Impression 3D'];
+  const idx = Math.max(0, (lessonPosition - 1) % list.length);
+  return list[idx];
 }
 
 export const VideoTutorialPlayer: React.FC<VideoTutorialPlayerProps> = ({
   videoUrl,
   category,
   lessonTitle,
+  lessonPosition = 1,
 }) => {
-  const effectiveUrl = resolveTutorialUrl(videoUrl, category);
+  const effectiveUrl = resolveTutorialUrl(videoUrl, category, lessonPosition);
   const ytId = extractYouTubeId(effectiveUrl);
   const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(effectiveUrl);
 

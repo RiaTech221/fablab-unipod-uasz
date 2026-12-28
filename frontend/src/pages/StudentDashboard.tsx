@@ -329,6 +329,7 @@ export const StudentDashboard: React.FC = () => {
                                       videoUrl={l.video_url}
                                       category={activeCourse.course.category}
                                       lessonTitle={l.title}
+                                      lessonPosition={l.position}
                                     />
                                   </div>
                                 </div>

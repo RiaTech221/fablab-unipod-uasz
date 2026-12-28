@@ -152,7 +152,7 @@ export function downloadCoursePdf(course: Course, lessons: Lesson[]): void {
     for (const cl of wrapLines(l.content || '', 86)) {
       lines.push({ text: cl, size: 10, gapAfter: 4 });
     }
-    const vid = resolveTutorialUrl(l.video_url, course.category);
+    const vid = resolveTutorialUrl(l.video_url, course.category, l.position);
     lines.push({
       text: sanitizePdfText(`Tutoriel video YouTube : ${vid}`),
       size: 9.5,

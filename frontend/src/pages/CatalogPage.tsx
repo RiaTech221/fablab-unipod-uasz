@@ -262,6 +262,7 @@ export const CatalogPage: React.FC = () => {
                               videoUrl={l.video_url}
                               category={selectedDetail.course.category}
                               lessonTitle={l.title}
+                              lessonPosition={l.position}
                             />
                           </>
                         )}
